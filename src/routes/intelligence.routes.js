@@ -1,0 +1,135 @@
+const express = require('express');
+const { getDb, isConnected } = require('../config/database');
+const config = require('../config/env');
+const intelligenceService = require('../services/intelligenceService');
+const {
+  intelligenceRequestAuthorized,
+  intelligenceMasterRequestAuthorized,
+} = require('../middleware/auth');
+
+const router = express.Router();
+
+// GET /api/intelligence/status
+router.get('/api/intelligence/status', (req, res) => {
+  let polling;
+  try {
+    if (!intelligenceRequestAuthorized(req)) {
+      return res.status(401).json({ error: 'unauthorized' });
+    }
+    polling = intelligenceService.loadIntelligenceModules().polling;
+  } catch (error) {
+    return res.status(503).json({ error: 'intelligence module unavailable' });
+  }
+
+  const pollingConfig = polling.getPollingConfig(process.env);
+  const poller = intelligenceService.getPoller();
+  return res.json({
+    enabled: pollingConfig.enabled,
+    mode: pollingConfig.mode,
+    pollIntervalMs: pollingConfig.pollIntervalMs,
+    connected: Boolean(isConnected() && getDb()),
+    pollerActive: Boolean(poller),
+  });
+});
+
+function registerIntelligenceReadRoute(pathname, collectionName, timeField) {
+  router.get(pathname, async (req, res) => {
+    let inspection;
+    try {
+      if (!intelligenceRequestAuthorized(req)) {
+        return res.status(401).json({ error: 'unauthorized' });
+      }
+      inspection = intelligenceService.loadIntelligenceModules().inspection;
+    } catch (error) {
+      return res.status(503).json({ error: 'intelligence module unavailable' });
+    }
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'database unavailable' });
+
+    try {
+      const records = await inspection.readInspectionCollection(
+        db,
+        collectionName,
+        timeField,
+        req.query,
+      );
+      return res.json(records);
+    } catch (error) {
+      const statusCode = error.statusCode || 500;
+      console.error(`Intelligence inspection ${pathname} failed:`, error.message);
+      return res.status(statusCode).json({
+        error: statusCode === 400 ? error.message : 'inspection failed',
+      });
+    }
+  });
+}
+
+function registerMasterIntelligenceReadRoute(pathname, collectionName, timeField) {
+  router.get(pathname, async (req, res) => {
+    let inspection;
+    try {
+      if (!(await intelligenceMasterRequestAuthorized(req))) {
+        return res.status(401).json({ error: 'unauthorized' });
+      }
+      inspection = intelligenceService.loadIntelligenceModules().inspection;
+    } catch (error) {
+      return res.status(503).json({ error: 'intelligence module unavailable' });
+    }
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'database unavailable' });
+
+    try {
+      const records = await inspection.readInspectionCollection(
+        db,
+        collectionName,
+        timeField,
+        req.query,
+      );
+      return res.json(records);
+    } catch (error) {
+      const statusCode = error.statusCode || 500;
+      console.error(`Master intelligence inspection ${pathname} failed:`, error.message);
+      return res.status(statusCode).json({
+        error: statusCode === 400 ? error.message : 'inspection failed',
+      });
+    }
+  });
+}
+
+// Standard inspection routes
+registerIntelligenceReadRoute('/api/intelligence/machine-metrics', 'machine_metrics', 'timestamp');
+registerIntelligenceReadRoute('/api/intelligence/windows', 'production_windows', 'windowStart');
+registerIntelligenceReadRoute('/api/intelligence/runs', 'production_runs', 'startTime');
+registerIntelligenceReadRoute('/api/intelligence/events', 'production_events', 'eventStart');
+
+// Master inspection routes
+registerMasterIntelligenceReadRoute('/api/intelligence/master/machine-metrics', 'machine_metrics', 'timestamp');
+registerMasterIntelligenceReadRoute('/api/intelligence/master/windows', 'production_windows', 'windowStart');
+registerMasterIntelligenceReadRoute('/api/intelligence/master/runs', 'production_runs', 'startTime');
+registerMasterIntelligenceReadRoute('/api/intelligence/master/events', 'production_events', 'eventStart');
+
+// POST /api/intelligence/master/clear
+router.post('/api/intelligence/master/clear', async (req, res) => {
+  let collections;
+  try {
+    if (!(await intelligenceMasterRequestAuthorized(req))) {
+      return res.status(401).json({ error: 'unauthorized' });
+    }
+    collections = intelligenceService.loadIntelligenceModules().collections;
+  } catch (error) {
+    return res.status(503).json({ error: 'intelligence module unavailable' });
+  }
+
+  const db = getDb();
+  if (!db) return res.status(503).json({ error: 'database unavailable' });
+
+  try {
+    const deleted = await collections.clearIntelligenceRecords(db);
+    return res.json({ deleted });
+  } catch (error) {
+    console.error('Clear intelligence records failed:', error.message);
+    return res.status(500).json({ error: 'clear failed' });
+  }
+});
+
+module.exports = router;

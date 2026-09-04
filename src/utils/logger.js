@@ -1,0 +1,46 @@
+const fs = require('fs');
+const path = require('path');
+const config = require('../config/env');
+
+const logDir = path.join(__dirname, '../../logs');
+if (!fs.existsSync(logDir)) {
+  try {
+    fs.mkdirSync(logDir, { recursive: true });
+  } catch (e) {
+    // Ignore
+  }
+}
+
+function appendLogFile(filename, content) {
+  const filePath = path.join(logDir, filename);
+  const line = `[${new Date().toISOString()}] ${typeof content === 'string' ? content : JSON.stringify(content)}\n`;
+  fs.appendFile(filePath, line, (err) => {
+    if (err) console.error(`Error appending to ${filename}:`, err.message);
+  });
+}
+
+const logger = {
+  info(...args) {
+    console.log(...args);
+  },
+  warn(...args) {
+    console.warn(...args);
+  },
+  error(...args) {
+    console.error(...args);
+    appendLogFile('errors.log', args.join(' '));
+  },
+  order(payload) {
+    if (config.misc.orderLogEnabled) {
+      appendLogFile('orders.log', payload);
+    }
+  },
+  sap(event) {
+    appendLogFile('sap_create_ticket_attempts.log', event);
+  },
+  stop(payload) {
+    appendLogFile('stops.log', payload);
+  },
+};
+
+module.exports = logger;

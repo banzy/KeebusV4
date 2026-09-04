@@ -6,6 +6,7 @@ const cors = require('cors');
 const compression = require('compression');
 const morgan = require('morgan');
 const chalk = require('chalk');
+const cron = require('node-cron');
 
 const config = require('./src/config/env');
 const { initDatabase, closeDatabase } = require('./src/config/database');
@@ -64,6 +65,20 @@ async function startServer() {
 
   // 5. Start Intelligence Polling if enabled
   intelligenceService.maybeStartIntelligencePolling();
+
+  // 5b. Scheduled jobs
+  // Daily 06:00 — refresh atomic time and recompute DST for time handling.
+  cron.schedule('0 6 * * *', () => {
+    console.log(chalk.green(':::::::: > Daily check Atomic Time / DST :::'));
+    atomicTimeService.checkAtomic(true).catch((err) => {
+      console.error('Scheduled atomic-time check failed:', err.message);
+    });
+  });
+  // Weekly Monday 04:00 — self-restart (process manager is expected to relaunch).
+  cron.schedule('0 4 * * 1', () => {
+    console.log(chalk.yellow('Scheduled weekly reboot...'));
+    process.exit(0);
+  });
 
   // 6. Setup HTTP/HTTPS Server
   let server;

@@ -23,6 +23,11 @@ router.get('/delay', (req, res) => {
   }, ms);
 });
 
+// POST /keep-alive (legacy device liveness ping)
+router.post('/keep-alive', (req, res) => {
+  res.sendStatus(200);
+});
+
 // ALL /request (POST and GET IoT device telemetry ingestion)
 router.all('/request', async (req, res) => {
   const method = req.method.toUpperCase();

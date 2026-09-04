@@ -6,6 +6,56 @@ const { unitsLines } = require('./telemetry.routes');
 
 const router = express.Router();
 
+// Read the raw request body as a string. Returns '' when the stream was
+// already consumed by an upstream body parser (proper Content-Type) or when
+// no body is sent, so callers can safely fall back to req.body.
+function readRawBody(req) {
+  return new Promise((resolve) => {
+    if (req.readableEnded || req.complete) {
+      resolve('');
+      return;
+    }
+    let str = '';
+    let settled = false;
+    const done = () => {
+      if (!settled) {
+        settled = true;
+        resolve(str);
+      }
+    };
+    req.on('data', (chunk) => {
+      str += chunk.toString();
+    });
+    req.on('end', done);
+    req.on('error', done);
+  });
+}
+
+// Parse legacy bracket-notation form bodies from field hardware, e.g.
+// "collection=alerts&select%5BidDevice%5D=110010004&data%5Bways%5D=101"
+// into { collection, select: { idDevice }, data: { ways } }. Mirrors the
+// original monolith parser (one level of nesting) so unchangeable devices
+// keep working even when they omit a recognized Content-Type header.
+function parseBracketForm(str) {
+  const normalized = str.replace(/%5D/g, '').replace(/%5B/g, '.');
+  const preobj = {};
+  normalized.replace(/([^=&]+)=([^&]*)/g, (m, key, value) => {
+    preobj[decodeURIComponent(key)] = decodeURIComponent(value);
+    return m;
+  });
+  const obj = {};
+  for (const prop in preobj) {
+    if (prop.indexOf('.') === -1) {
+      obj[prop] = preobj[prop];
+    } else {
+      const arr = prop.split('.');
+      if (typeof obj[arr[0]] !== 'object') obj[arr[0]] = {};
+      obj[arr[0]][arr[1]] = preobj[prop];
+    }
+  }
+  return obj;
+}
+
 // POST /insertRecord
 router.post('/insertRecord', async (req, res) => {
   const q = req.body;
@@ -92,13 +142,26 @@ router.post('/updateRecords', async (req, res) => {
   }
 });
 
-// GET & POST /postdata
+// GET & POST /postdata (legacy device write to an arbitrary collection)
 router.all('/postdata', async (req, res) => {
-  let select = req.body.select || (req.query && req.query.select);
-  let data = req.body.data || (req.query && req.query.data);
-  let collection = req.body.collection || (req.query && req.query.collection);
+  const body = req.body || {};
+  let collection = body.collection || (req.query && req.query.collection);
+  let select = body.select || (req.query && req.query.select);
+  let data = body.data || (req.query && req.query.data);
 
-  // If select was parsed as string or raw body was sent
+  // Fallback for field hardware posting bracket-notation form data without a
+  // recognized Content-Type (body parser leaves req.body empty in that case).
+  if (!(collection && select && data)) {
+    const raw = await readRawBody(req);
+    if (raw) {
+      const parsed = parseBracketForm(raw);
+      collection = collection || parsed.collection;
+      select = select || parsed.select;
+      data = data || parsed.data;
+    }
+  }
+
+  // Normalize values that arrived as JSON strings.
   if (typeof select === 'string') {
     try {
       select = JSON.parse(select);

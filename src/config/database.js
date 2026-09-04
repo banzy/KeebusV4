@@ -18,6 +18,9 @@ async function connectMain() {
       maxPoolSize: 32,
       minPoolSize: 2,
       serverSelectionTimeoutMS: 5000,
+      // MongoDB 3.6 standalone does not support retryable writes; the modern
+      // driver enables them by default, which would make writes fail.
+      retryWrites: false,
     });
 
     await mainClient.connect();
@@ -59,6 +62,7 @@ async function connectBackup() {
     backupClient = new MongoClient(config.mongo.backupUri, {
       maxPoolSize: 10,
       serverSelectionTimeoutMS: 5000,
+      retryWrites: false,
     });
     await backupClient.connect();
     backupDb = backupClient.db(config.mongo.dbName);

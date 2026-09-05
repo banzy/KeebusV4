@@ -27,7 +27,9 @@ const kv = require('./src/config/kvStore');
 const { safeObjectId, objectIdFromEpoch } = require('./src/utils/objectId');
 const emailService = require('./src/services/emailService');
 
-const PORT = config.server.port; // device intake port (default 50651)
+// Dedicated intake port so the worker never collides with the API server's
+// PORT when both run on the same host. Falls back to the shared config port.
+const PORT = parseInt(process.env.DBWRITER_PORT, 10) || config.server.port; // default 50651
 const emailFrom = process.env.EMAIL_FROM || 'info@keebus.com';
 const ALERT_DUPLICATE_WINDOW_MINUTES = 60;
 const RESTART_ALERT = config.telegram.restartAlert;

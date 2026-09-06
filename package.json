@@ -12,8 +12,8 @@
     "start": "node server.js",
     "dev": "node --watch server.js",
     "dbwriter": "node dbwriterAWS.js",
-    "build": "react-app-rewired --openssl-legacy-provider build",
-    "start:frontend": "react-app-rewired --openssl-legacy-provider start",
+    "build": "react-app-rewired build",
+    "start:frontend": "react-app-rewired start",
     "test": "node scripts/run-tests.js",
     "test:frontend": "react-app-rewired test",
     "eject": "react-scripts eject"

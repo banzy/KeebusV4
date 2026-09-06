@@ -43,6 +43,13 @@ app.use('/homealarm', express.static(path.join(__dirname, 'statics/homealarm')))
 // API Routes
 app.use(routes);
 
+// SPA fallback — serve index.html for any non-API route so React Router works
+app.get('*', (req, res, next) => {
+  res.sendFile(path.join(__dirname, 'build', 'index.html'), (err) => {
+    if (err) next(err);
+  });
+});
+
 // Error Handling
 app.use(notFoundHandler);
 app.use(globalErrorHandler);

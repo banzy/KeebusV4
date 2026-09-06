@@ -72,56 +72,47 @@ const config = {
   mongo: {
     uri:
       process.env.MONGO_URI ||
-      'mongodb://MTR_amd298374_kdDreF:uUeuEPjdh8398@172.26.13.6:27017/keebus?authSource=admin',
+      'mongodb://user:pw@127.0.0.1:27017/keebus?authSource=admin',
     dbName: process.env.MONGO_DB_NAME || 'keebus',
     backupUri: process.env.BACKUP_MONGO_URI || '',
     backupEnabled: parseBool(process.env.BACKUP_ENABLED, false),
   },
 
-
   security: {
     jwtKeyPath:
-      process.env.JWT_KEY_PATH || path.join(__dirname, '../../cert/tokenkey.pem'),
-    cryptrSecret: process.env.CRYPTR_SECRET || 'D3sp3rt4_F3rr0?m707',
-    apiAuth: process.env.API_AUTH || '383KJDKEJ3OSKKSW0ksdkjiw93',
+      process.env.JWT_KEY_PATH ||
+      path.join(__dirname, '../../cert/tokenkey.pem'),
+    cryptrSecret: process.env.CRYPTR_SECRET || '0',
+    apiAuth: process.env.API_AUTH || '0',
     apiAuthKey: process.env.API_AUTH_KEY || '',
     analyticsSecret: process.env.ANALYTICS_SECRET || '',
-    analyticsAllowedSites: parseArray(
-      process.env.ANALYTICS_ALLOWED_SITES,
-      ['mysite'],
-    ),
+    analyticsAllowedSites: parseArray(process.env.ANALYTICS_ALLOWED_SITES, [
+      'mysite',
+    ]),
     whiteIPs: parseArray(process.env.WHITE_IPS, defaultWhiteIPs),
     rangeIp: process.env.RANGE_IP || '109.81.',
     rangeIpTemp: process.env.RANGE_IP_TEMP || '147.161.',
-    tokenChovi:
-      process.env.TOKEN_CHOVI || 'FsdG@VkX1X0egxxSa2D1%fk59EkT$A1P05t3aa4tR0',
+    tokenChovi: process.env.TOKEN_CHOVI || '',
   },
 
   particle: {
-    apiUrl: process.env.PARTICLE_API_URL || 'https://api.particle.io/v1/devices',
-    token:
-      process.env.PARTICLE_TOKEN || 'c3afa5ee090dc448cd3f30c5db271c1830c6e47a',
-    altToken:
-      process.env.PARTICLE_ALT_TOKEN || 'a81bfee4ee315a6e7d066483323c4abb156fc47f',
-    altUnits: parseArray(process.env.PARTICLE_ALT_UNITS, [
-      '2a0043000c51343334363138',
-    ]),
+    apiUrl:
+      process.env.PARTICLE_API_URL || 'https://api.particle.io/v1/devices',
+    token: process.env.PARTICLE_TOKEN || '0',
+    altToken: process.env.PARTICLE_ALT_TOKEN || '0',
+    altUnits: parseArray(process.env.PARTICLE_ALT_UNITS, ['0']),
   },
 
   sap: {
-    chvHost: process.env.CHVHOST || 'http://212.170.251.69:38580',
-    chvAuth: process.env.CHVAUTH || 'Basic T1BFMTAwMDppbmljaW8=',
+    chvHost: process.env.CHVHOST || '',
+    chvAuth: process.env.CHVAUTH || '',
   },
 
   telegram: {
-    token:
-      process.env.TELEGRAM_TOKEN ||
-      '922624569:AAGBEfGreJn64lnN1dcShm2IUyxnpwR93pM',
-    cryptoToken:
-      process.env.TELEGRAM_CRYPTO_TOKEN ||
-      '2091139259:AAGldpnwlgpxFs__WgPchdyXgklnLPwLe7o',
+    token: process.env.TELEGRAM_TOKEN || '',
+    cryptoToken: process.env.TELEGRAM_CRYPTO_TOKEN || '',
     groupId: process.env.TELEGRAM_GROUP_ID || '-1001417099841',
-    adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || 935107208,
+    adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || 0,
     restartAlert: parseBool(process.env.RESTART_ALERT, false),
   },
 
@@ -130,17 +121,20 @@ const config = {
     port: parseIntDefault(process.env.SMTP_PORT, 465),
     secure: parseBool(process.env.SMTP_SECURE, true),
     user: process.env.SMTP_USER || 'info@keebus.com',
-    pass: process.env.SMTP_PASS || 'wodhavmyhpe2hijWih!',
+    pass: process.env.SMTP_PASS || '',
   },
 
   pushover: {
-    token: process.env.PUSHOVER_TOKEN || 'agx4pzg6p6o9ft9zsws3in8er5w5w6',
-    user: process.env.PUSHOVER_USER || 'umLRXk5PVBa7dWuxK4n2ye6dyDUyZF',
+    token: process.env.PUSHOVER_TOKEN || '',
+    user: process.env.PUSHOVER_USER || '',
   },
 
   intelligence: {
     enabled: parseBool(process.env.INTELLIGENCE_ENGINE_ENABLED, false),
-    pollBatchSize: parseIntDefault(process.env.INTELLIGENCE_POLL_BATCH_SIZE, 10),
+    pollBatchSize: parseIntDefault(
+      process.env.INTELLIGENCE_POLL_BATCH_SIZE,
+      10,
+    ),
     pollIntervalMs: parseIntDefault(
       process.env.INTELLIGENCE_POLL_INTERVAL_MS,
       10000,

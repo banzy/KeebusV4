@@ -4,7 +4,8 @@
  *
  * Modernized to the V4 stack:
  *   - reuses src/config (env, database, kvStore) and src/utils/objectId
- *   - socket.io v4 server + client (was v2 `.listen()`)
+ *   - socket.io v4 server (was v2 `.listen()`); outbound client to keebusAmazon.js
+ *     stays on socket.io-client v2 until that V3 server is upgraded too
  *   - mongodb v5 driver, async/await (was v3 callbacks + ObjectID)
  *   - Mongo-backed KV store instead of Redis (DST now shared with the API server)
  *   - axios instead of the deprecated `request` library
@@ -18,7 +19,7 @@ const chalk = require('chalk');
 const compression = require('compression');
 const axios = require('axios');
 const { Server } = require('socket.io');
-const { io: ioClient } = require('socket.io-client');
+const ioClient = require('socket.io-client'); // v2 client — keebusAmazon.js (V3) is still a socket.io v2 server
 const Pushover = require('node-pushover');
 
 const config = require('./src/config/env');

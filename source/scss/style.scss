@@ -1,0 +1,18 @@
+// If you want to override variables do it here
+@import "variables";
+
+// Import Bootstrap variables first to fix CoreUI compilation issues
+@import "bootstrap-variables";
+
+// Import styles - Using CSS instead of SCSS to avoid compilation issues
+@import "~@coreui/coreui/dist/css/coreui.min.css";
+
+// If you want to add something do it here
+@import "custom";
+
+@import "calendar";
+
+@import "relay";
+
+// ie fixes
+@import "ie-fix";

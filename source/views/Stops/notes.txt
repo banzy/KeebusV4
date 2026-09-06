@@ -1,0 +1,44 @@
+ 
+URL: http://chovir3t.chovi.loc:8010/sap/bc/zskeebusparada/tipos_inc?sap-client=100
+TIPO PETICION: POST
+HEADERS:
+Authorization: Basic ***
+Content-Type: application/json
+BODY: {
+               “werks”: “1000”,
+               “arbpl”: “B12”
+}
+ 
+
+  
+URL: http://chovir3t.chovi.loc:8010/sap/bc/zskeebusparada/crea_ticket?sap-client=100
+TIPO PETICION: POST
+HEADERS:
+Authorization: Basic ***
+Content-Type: application/json
+BODY: {
+    "aufnr": "12117804",
+    "werks": "1000",
+    "arbpl": "B12",    
+    "grund": "IQ01",
+    "ltxa1": "esto es una observación",
+    "tmstart":    "1678294435",
+    "tmend":       "1678355077"
+}
+ 
+Notas: 
+Aufnr: Orden de trabajo
+Werks: Centro
+Arbpl: Línea de trabajo
+Grund: Motivo parada
+Ltxa1: Observaciones
+Tmstart,Tmend: Timestamp inicio y fin.
+ 
+Ejemplo respuesta ok:
+{
+    "ok": "X",
+    "errorInfo": {
+        "description": "",
+        "receivedData": ""
+    }
+}

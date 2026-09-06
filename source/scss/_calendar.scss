@@ -1,0 +1,501 @@
+$base:#333;
+
+.AppCalendar {
+  text-align: center;
+  // font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+  // 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+  // sans-serif;
+  font-family: 'Titillium Web', 'Roboto', sans-serif;
+}
+
+.AppCalendar-header{
+  /* min-height: 80vh; */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+  color: white;
+}
+.header{
+  align-items: center;
+  justify-content: center;
+  font-size: calc(10px + 2vmin);
+}
+.mainc{
+    padding: 0 auto;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+.wrapperCal{
+   // height: 400px;
+    width: 90%;
+    margin-top: 16px;
+    /* background-color: rgb(52, 52, 87); */
+}
+.wrapperCal h2,.wrapperCal h3 {
+    float: left;
+} 
+.wrapperCal h2 {
+  padding-top: 4px;
+} 
+.wrapperCal h3 {
+  padding-top: 3px;
+  letter-spacing: -0.5px;
+  color: #42599e;
+} 
+
+.wrapperCal p{
+  margin: 0;
+}
+.wrapperCal .blocks{
+    // border: solid 1px #77dfff;
+    width: 100%;
+    margin: 2.5em auto 2em auto;
+    padding: 16px 22px;
+    background-color: #efefef;
+    font-size: 14px; 
+    color: rgb(51, 61, 70);
+    // font-family: 'Titillium Web', sans-serif;
+  //  font-family: monospace, 'Courier New', Courier;
+    border-radius: 3px;
+    letter-spacing: 1px;
+    position: relative;
+}
+.btnSummary{
+  cursor: pointer;
+  padding-top: 6px;
+  z-index: 10;
+  text-align: right;
+}
+.headerorder {
+  color: white;
+  font-weight: bold;
+  background-color: #515f6b;
+}
+
+.stoplist {
+  color: white;
+  font-weight: bold;
+  background-color: #7b0000;
+}
+
+.bigs {
+  font-weight: bold;
+  // font-family: 'Titillium Web', sans-serif;
+}
+.bigs h1{
+  font-weight: bold;
+  font-size: 2.8em !important;
+}
+.trans{
+  color: transparent;
+}
+.blocks .col{
+  text-align: left;
+}
+.bottborder{
+  border-bottom: rgb(197, 197, 197) solid 1px;
+}
+.separ{
+  margin: 0px 0 12px 0;
+}
+.topblocks{
+  font-size: 1.2em;
+}
+.tgrow{
+  background-color: #e7e7e8;
+}
+.bigs .col{
+  text-align: center;
+}  
+.blocks .legend{
+   font-size: 1.6em;
+   color:darkblue; 
+}
+
+.timebar{
+  margin-top: 2px;
+    padding: 0;
+    width: 0;
+    float: left;
+    height: 22px;
+    background: url(../assets/img/timebar.png) 0 0 no-repeat;
+    background-size: 100%;
+    width: 100%;
+    // font-size: 11px !important;
+    // word-spacing: 2.4vw;
+}
+
+
+.cellCal{
+  color:$base;
+  font-size: 18px;
+  /* height: 100px; */
+  background-color: white;
+  border: #EEE 1px solid;
+  position: relative;
+  cursor: pointer;
+}
+.sumCal{
+  color:$base;
+  font-size: 14px;
+  height: 100px;
+ // background-color:#5d042d;
+  background-color:#7496d4;
+  border: #DDD 1px solid;
+  position: relative;
+  width: 140px;
+  cursor: pointer;
+}
+.cellCal .infcal, .sumCal .infcal {
+  display: inline-block;
+  height: 100%;
+  vertical-align: middle;
+  display: flex;
+  justify-content: center; 
+  flex-direction: column;
+ 
+}
+ 
+.cellCal .calnb {
+  position: absolute;
+  font-size: 1.2em;
+  opacity: 0.22;
+}
+
+.cellhead{
+  font-size: 12px;
+  text-align: center;
+}
+.cellCal.weekend{
+  background-color: #ffa7a7
+} 
+
+.cellCal.out{
+  background-color: #eaeaea
+}
+
+.cellCal.out.weekend{
+  background-color:#de6e6e
+}
+
+.cellCal:active{
+  background-color:rgb(60, 253, 147);
+  color: #222;
+}
+
+.cellCal.today{
+  background-color:rgb(253, 192, 60);
+  color: #222;
+}
+
+.AppCalendar .small{
+  font-size: .8em;
+  opacity: .5;
+}
+
+.dayinfo{
+  margin-top: 12px;
+  text-align: right !important;
+}
+.weekinfo{
+  font-size: 1.4em;
+  margin-top: 0em;
+  text-align: right !important;
+  line-height: 130%; 
+}
+.f1{  font-weight: bold }
+.weekinfo .f1{
+  font-size: 1.2em;
+}
+.weekinfo .f2{
+  font-size: 1.2em;
+}
+.weekinfo .f3{
+  font-size: 0.8em;
+}
+.dayinfo .f2{
+  font-weight: normal;
+}
+
+.minicircle{
+  width: 32px;
+  position: absolute;
+  top: 12px;
+  left: 14px;
+}
+
+.insideCell{
+  width: 80%;
+  background-color: #61dafb;
+  position: absolute;
+  top:0;
+  z-index: 2;
+  cursor: pointer;
+  opacity: 0.92;
+  display: hide;
+  -webkit-animation: fadeIn 1s;
+  animation: fadeIn 1s;
+  color: #222;
+  font-size: 12px;
+  word-wrap: break-word;
+  text-align: left;
+  padding: 20px;
+  height: auto;
+}
+.nopointer{
+  cursor: auto;
+}
+.glyphicon{
+  font-size: 24px; 
+  vertical-align: middle;
+  padding: 0 6px;
+  cursor: pointer;
+}
+.month{
+  margin-top: 8px;
+  padding: 10px;
+  border-radius: 4px;
+  background-color: #24374c;
+  color: #FFF;
+  font-size: 12px;
+}
+.month span{
+  font-size: 2.2em;
+  font-weight: bold;
+}
+.monthly{
+  color:#c3ff12
+}
+.iconcal{
+  display: inline-block;
+  width: 28px;
+  height: 28px;
+  cursor: pointer;
+}
+
+.iconcal:hover, .title h3:hover{
+  color: #fdc03c;
+}
+
+.iconcal:hover .fa-refresh{
+  color: #fa074a;
+  transition: 1s;
+  transform: rotate(270deg);
+}
+
+.fade-in-image { animation: fadeIn 1.5s; }
+@keyframes fadeIn {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.title{
+  width: 200px;
+  cursor: pointer;
+}
+
+h3{
+  line-height: 1.6em;
+}
+.progress {
+  height: 34px !important;
+  background-color: #c0d1e2;
+}
+
+.bars {
+  // height: 60px !important; 
+  float: left;
+  animation: fadein 1.4s;
+}
+
+.arrlines{
+  max-width: 1440px;
+  margin: 0 auto;
+  // height: 62px;
+}
+
+@media (max-width: 768px) {  
+   .stoplines{
+      display: none;
+   }
+}
+
+.blue {
+  color: #3498DB; }
+
+.purple {
+  color: #9B59B6; }
+
+.green {
+  color: #1ABB9C; }
+
+.aero {
+  color: #9CC2CB; }
+
+.red {
+  color: #E74C3C; }
+
+.dark {
+  color: #34495E; }
+
+.border-blue {
+  border-color: #3498DB !important; }
+
+.border-purple {
+  border-color: #9B59B6 !important; }
+
+.border-green {
+  border-color: #1ABB9C !important; }
+
+.border-aero {
+  border-color: #9CC2CB !important; }
+
+.border-red {
+  border-color: #E74C3C !important; }
+
+.border-dark {
+  border-color: #34495E !important; }
+
+$processing: #01c021;
+$stop: #ff3d3d;
+$setup: #7a60fd;
+$cleaning: #1f4dfa;
+$mcstop:  #ff134e;
+$ended: #851098;
+$ordf1: rgb(0, 0, 0);
+
+.cstop{
+  color: $stop
+}
+.csetup{ 
+  color: $setup
+}
+.cleaning{
+  color: $cleaning
+}
+.cprocessing{
+  color: $processing
+}
+.cmcstop{
+  color: $mcstop
+}
+.ccleaning{
+  color: $cleaning
+}
+.cended{
+  color: $ended
+}
+.cordf1{
+  color: $ordf1
+}
+
+.idle {
+  background: $stop !important; }
+
+.mcstop {
+  background: white !important; }
+
+.work {
+  background: $processing !important; }
+
+.failure {
+  background: #222222 !important; }
+
+.setup {
+  background: $setup !important; }
+
+.cleaning {
+  background: $cleaning !important; }
+
+.ended {
+    background: $ended !important; }
+
+.scrap {
+  background: #ff8819 !important; }
+
+.ordf1 {
+    background: $ordf1 !important; }
+
+.bg-scrap {
+  background: #ff8819;
+  border: 1px solid #ff8819;
+  color: black; }
+
+.bg-idle {
+  background: #ff3d3d;
+  border: 1px solid #ff3d3d;
+  color: #73879C; }
+
+.bg-white {
+  background: #fff !important;
+  border: 1px solid #fff !important;
+  color: #73879C; }
+
+.bg-lime {
+  background: white;
+  border: 1px solid white;
+  color: #fff; }
+
+.bg-green {
+  background: #01c021;
+  border: 1px solid #1ABB9C !important;
+  color: #fff; }
+
+.bg-bgreen {
+  background: #1ABB9C !important;
+  border: 1px solid #1ABB9C !important;
+  color: #fff; }
+
+.bg-red {
+  background: #222222 !important;
+  border: 1px solid #222222;
+  color: #fff; }
+
+.bg-dblue {
+  background: #1f4dfa !important;
+  border: 1px solid #1f4dfa;
+  color: #fff; }
+
+.bg-blue {
+  background: #3498DB !important;
+  border: 1px solid #3498DB !important;
+  color: #fff; }
+
+.bg-orange {
+  background: #F39C12 !important;
+  border: 1px solid #F39C12 !important;
+  color: #fff; }
+
+.bg-purple {
+  background: #9B59B6 !important;
+  border: 1px solid #9B59B6 !important;
+  color: #fff; }
+
+.bg-blue-sky {
+  background: #50C1CF !important;
+  border: 1px solid #50C1CF !important;
+  color: #fff; }
+
+.ryms-container {
+  background: #3270bf !important;
+  margin-bottom: 10px;
+}
+
+.ryms-selected_date_mp{
+  color: #deff32 !important;
+}
+
+@-webkit-keyframes fadeIn {
+  from { opacity: 0; }
+    to { opacity: 0.92;}
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+    to { opacity: 0.92; }
+}

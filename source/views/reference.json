@@ -1,0 +1,181 @@
+{
+    "_id": "5c0f7d9c5826a356e9b9f1bb",
+    "deviceID": "55004f000c51353432383931",
+    "idDevice": "110010006",
+    "VL0": {
+        "idKey": "VL",
+        "name": "Volt.",
+        "units": "V",
+        "scale": "10",
+        "min": "0",
+        "max": "2500",
+        "color": "#ED0545",
+        "type": "knob"
+    },
+    "IL0": {
+        "idKey": "IL",
+        "name": "I",
+        "units": "A",
+        "scale": "1000",
+        "min": "0",
+        "max": "100000",
+        "color": "#ffa500",
+        "type": "knob",
+        "alert": {
+            "_id": "5c160503fc8cd71b3156b3b4",
+            "idDevice": "110010006",
+            "key": "IL0",
+            "comment": "Over current!",
+            "enabled": 0,
+            "time": [{
+                "from": 0,
+                "to": 1440,
+                "daysWeek": "1111111"
+            }],
+            "ways": "101",
+            "company": "001"
+        }
+    },
+    "TP1": {
+        "idKey": "TP",
+        "name": "Temp.",
+        "units": "C",
+        "scale": "10",
+        "min": "0",
+        "max": "300",
+        "color": "#326DBF",
+        "type": "knob",
+        "alert": {
+            "_id": "5ad9ec4b9fe71f0ae3f5782a",
+            "idDevice": "110010006",
+            "key": "TP1",
+            "comment": "Temperatura alta!",
+            "enabled": 1,
+            "time": [{
+                "from": 0,
+                "to": 1440,
+                "daysWeek": "1111111"
+            }],
+            "ways": "101",
+            "company": "001"
+        }
+    },
+    "PW0": {
+        "idKey": "PW",
+        "name": "Power",
+        "units": "W",
+        "scale": "10",
+        "min": "0",
+        "max": "50000",
+        "color": "#BF9617",
+        "type": "knob"
+    },
+    "PA0": {
+        "idKey": "PR",
+        "name": "PR",
+        "units": "VAr",
+        "scale": "10",
+        "min": "-50000",
+        "max": "50000",
+        "color": "#6364B0",
+        "type": "knob"
+    },
+    "PR0": {
+        "idKey": "PA",
+        "name": "PA",
+        "units": "VA",
+        "scale": "10",
+        "min": "0",
+        "max": "50000",
+        "color": "#4FF09C",
+        "type": "knob"
+    },
+    "DI": {
+        "idKey": "DI",
+        "name": "DI",
+        "units": "",
+        "scale": "1",
+        "min": "0",
+        "max": "50000",
+        "color": "#36414f",
+        "type": "number",
+        "hidden": true,
+        "disabled": true
+    },
+    "PF0": {
+        "idKey": "PF",
+        "name": "PF0",
+        "units": "φ",
+        "scale": "1000",
+        "min": "-1000",
+        "max": "1000",
+        "color": "#B82EF0",
+        "type": "knob"
+    },
+    "KW0": {
+        "idKey": "EG",
+        "name": "Energy",
+        "units": "kWh",
+        "type": "number",
+        "scale": 10,
+        "color": "#1f5fdc",
+        "min": 0,
+        "max": 100,
+        "hidden": true
+    },
+    "KR0": {
+        "idKey": "EG",
+        "name": "Energy",
+        "units": "VArh",
+        "type": "number",
+        "scale": 10,
+        "color": "#1f5fdc",
+        "min": 0,
+        "max": 100,
+        "hidden": true
+    },
+    "DBM": {
+        "idKey": "DB",
+        "name": "DBM",
+        "units": "dbm",
+        "scale": "1",
+        "min": "-100",
+        "max": "100",
+        "color": "#36414f",
+        "type": "knob"
+    },
+    "AI5": {
+        "idKey": "AI",
+        "name": "AI5",
+        "units": "",
+        "scale": "10",
+        "min": "0",
+        "max": "500",
+        "color": "#f92a4d",
+        "type": "knob",
+        "hidden": true,
+        "disabled": true
+    },
+    "RL1": {
+        "idKey": "RL",
+        "name": "RL1",
+        "units": "",
+        "type": "knob",
+        "scale": 100,
+        "color": "#f92a4d",
+        "min": 0,
+        "max": 5000
+    },
+    "AI1": {
+        "idKey": "AI",
+        "name": "AI1",
+        "units": "",
+        "type": "knob",
+        "scale": 100,
+        "color": "#f92a4d",
+        "min": 0,
+        "max": 5000,
+        "hidden": true,
+        "disabled": true
+    }
+}

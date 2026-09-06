@@ -1,0 +1,6 @@
+{
+  "name": "Sim",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./Sim.js"
+}

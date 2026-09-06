@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="131px" height="90px" viewBox="0 0 131 90" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="background: #FFFFFF;">
+    <!-- Generator: Sketch 52.6 (67491) - http://www.bohemiancoding.com/sketch -->
+    <title>Untitled</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <polygon id="Path" fill="#FA074A" transform="translate(80.000000, 45.000000) scale(-1, 1) rotate(-180.000000) translate(-80.000000, -45.000000) " points="72 45 72 -7.10542736e-15 80 -7.10542736e-15 88 -7.10542736e-15 88 45 88 90 80 90 72 90"></polygon>
+        <path d="M99.1,75.7 C90.6,62.2 90,61 90,56 C90,50.8 90.3,50.3 100,37.3 L110,24 L120.1,24 L130.1,24 L122.9,33.3 C119,38.3 113.3,45.7 110.3,49.6 L104.9,56.8 L115.4,73.4 L126,90 L117.1,90 L108.2,90 L99.1,75.7 Z" id="Path" fill="#FA074A" transform="translate(110.050000, 57.000000) scale(-1, 1) rotate(-180.000000) translate(-110.050000, -57.000000) "></path>
+        <rect id="Rectangle" fill="#FFDCDA" x="48" y="74" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="24" y="74" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="0" y="74" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="48" y="49" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="24" y="49" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="0" y="49" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF4957" x="48" y="24" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF9798" x="24" y="24" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF9798" x="0" y="24" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FFDCDA" x="0" y="0" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FFDCDA" x="24" y="0" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FA074A" x="48" y="0" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF9798" x="48" y="49" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF4957" x="24" y="49" width="16" height="16"></rect>
+        <rect id="Rectangle" fill="#FF4957" x="0" y="49" width="16" height="16"></rect>
+    </g>
+</svg>

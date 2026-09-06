@@ -1,0 +1,28 @@
+// Variable overrides
+$font-size-base:              1rem !default; // Assumes the browser default, typically `16px` 
+
+// https://coreui.io/v1/docs/getting-started/options/#global-options
+// node_modules/@coreui/coreui/scss/_variables.scss
+// node_modules/@coreui/coreui/scss/variables/_colors.scss
+
+$primary:                             #f7144e !default;
+
+$sidebar-bg:                          #FFF !default;  // eaeaea
+$sidebar-nav-link-active-bg:          rgb(248, 248, 248) url('/img/red.gif') top right repeat-y !default;
+//$sidebar-nav-link-active-bg:          rgb(248, 248, 248) url('./assets/img/bgli.jpg') top left no-repeat !default;
+$sidebar-nav-link-active-color:       #f51d53 !default;
+
+$sidebar-nav-link-hover-bg:           #232531 !default;
+//$sidebar-nav-link-hover-bg:           url('./assets/img/bgli5.jpg') top left no-repeat !default;  //or primary
+
+// $sidebar-color:                       #444 !default; 
+$sidebar-nav-link-color:              #555 !default; 
+$sidebar-nav-title-color:             #555 !default;
+
+$sidebar-minimizer-bg:  rgb(244, 246, 253) !default;
+
+$sidebar-nav-dropdown-color:          #FFF !default;
+$sidebar-nav-dropdown-bg:             rgb(187, 187, 187) !default; // 
+
+$sidebar-width:                       200px !default;
+$sidebar-compact-width:               100px !default;

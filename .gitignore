@@ -1,8 +1,13 @@
 # Dependencies
 node_modules
 
+# Frontend build output
+/build
+frontend/node_modules
+
 # Environment / secrets
 .env
+.env.remote
 .env.local
 .env.*.local
 !.env.example

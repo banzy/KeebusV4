@@ -1,0 +1,122 @@
+
+$scaleglow: 1.0;
+$transition: .5s;
+.relay{
+  height: 80px;
+  float: left;
+  width: 100%;
+}
+
+.relay ul {
+  margin:0;
+  padding:0;
+  display:flex;
+  position: absolute;
+  top: 50%;
+  left:50%;
+  transform: translate(-50%, -50%);
+}
+
+.relay ul li {
+  list-style:none;
+  margin: 0 15px;
+}
+
+.relay ul li span {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 60px;
+  text-align: center;
+  line-height: 60px;
+  background: #151515;
+  border-radius: 50%;
+  font-size: 30px;
+  color: #2f2f2f;
+  transition: $transition;
+  cursor: pointer;
+}
+
+.relay ul li span:before {
+  content: '';
+  position: absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background: #d35400;
+  transition: $transition;
+  transform: scale(.9);
+  z-index: -1;
+}
+
+.relay ul li span:hover:before {
+  transform: scale($scaleglow);
+  box-shadow: 0 0 15px #00992e;
+  filter: blur(3px);
+}
+
+// .relay ul li span.active:hover,.relay ul li span.pushed {
+//   color: #67ff02;
+//   box-shadow: 0 0 12px #00992e;
+//   text-shadow: 0 0 12px #00992e;
+// }
+
+.relay ul li span.pushed {
+   color: #02f7ff;
+   box-shadow: 0 0 12px #006199;
+   text-shadow: 0 0 12px #006199;
+ }
+
+
+// .relay ul li span:hover {
+//   color: #235700;
+//   box-shadow: 0 0 12px #002b0d;
+//   text-shadow: 0 0 12px #004113;
+// }
+
+.relay ul li span.active {
+  color: #ffa502;
+  box-shadow: 0 0 15px #d35400;
+  text-shadow: 0 0 15px #d35400;
+}
+
+.relay ul li span:active, .relay ul li span.active:active{
+  color: #ffe3a8;
+  box-shadow: 0 0 15px #fad711;
+  text-shadow: 0 0 15px #fad711;
+}
+
+
+.relay ul li.green span:hover:before {
+  transform: scale($scaleglow);
+  box-shadow: 0 0 15px #07d300;
+  filter: blur(3px);
+}
+
+.relay ul li.green span:before {
+  content: '';
+  position: absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background: #07d300;
+  transition: $transition;
+  transform: scale(.9);
+  z-index: -1;
+}
+
+.relay ul li.green span:hover, .relay ul li.green span.active {
+  color: #67ff02;
+  box-shadow: 0 0 15px #00992e;
+  text-shadow: 0 0 15px #00992e;
+}
+
+.relay ul li.green span.active {
+    color: #02ff17;
+    box-shadow: 0 0 15px #22d300;
+    text-shadow: 0 0 15px #00d39d;
+}

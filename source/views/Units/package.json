@@ -1,0 +1,6 @@
+{
+  "name": "Units",
+  "version": "0.0.0",
+  "private": true,
+  "main": "./units.js"
+}

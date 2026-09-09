@@ -48,7 +48,7 @@ import Loading from '../modules/Loading';
 //   setObject: (p) => dispatch(setObject(p))
 // })
 // const mapStateToProps = state => ({...state})
-const pure = require('../../common/pure.js');
+import pure from '../../common/pure.js';
 const requestLiveTime = 4000000;
 
 // Helper function to map alert keys to sensor keys for live data

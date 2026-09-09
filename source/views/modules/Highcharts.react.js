@@ -1,5 +1,5 @@
-const React = require('react');
-const Highcharts = require('highcharts/highstock.js');
+import React from 'react';
+import Highcharts from 'highcharts/highstock.js';
 
 class Highstock extends React.Component {
   //module.exports = React.createClass({

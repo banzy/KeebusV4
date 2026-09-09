@@ -1,4 +1,4 @@
-module.exports = {
+const pure = {
       getAvgOfArray(numArray=[],index=1) {
         let sum = 0;
         for( let i = 0; i < numArray.length; i++) sum += numArray[i][index];
@@ -113,4 +113,6 @@ module.exports = {
             work = arrlines = idleTime = null;
             return res;
         }
-}
+};
+
+export default pure;

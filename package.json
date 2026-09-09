@@ -11,12 +11,11 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
+    "dev:frontend": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "dbwriter": "node dbwriterAWS.js",
-    "build": "react-app-rewired build",
-    "start:frontend": "react-app-rewired start",
-    "test": "node scripts/run-tests.js",
-    "test:frontend": "react-app-rewired test",
-    "eject": "react-scripts eject"
+    "test": "node scripts/run-tests.js"
   },
   "dependencies": {
     "@coreui/coreui": "^2.1.16",
@@ -57,7 +56,6 @@
     "react": "^17.0.2",
     "react-animate-height": "^2.0.23",
     "react-animated-number": "^0.4.4",
-    "react-app-polyfill": "^1.0.6",
     "react-card-flip": "^1.0.11",
     "react-chartjs-2": "^2.11.1",
     "react-circular-progressbar": "^2.0.3",
@@ -90,26 +88,10 @@
     "swagger-ui-react": "^4.15.5"
   },
   "devDependencies": {
-    "@testing-library/react": "^11.2.5",
-    "enzyme": "^3.11.0",
-    "enzyme-adapter-react-16": "^1.15.6",
-    "eslint": "^6.8.0",
-    "eslint-plugin-react": "^7.22.0",
-    "react-app-rewired": "^2.2.1",
-    "react-scripts": "^3.4.4",
-    "react-test-renderer": "^17.0.1",
+    "@vitejs/plugin-react": "^4.3.4",
     "sass": "^1.54.9",
-    "sinon": "^9.2.4"
+    "vite": "^6.3.5"
   },
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "browserslist": [
-    ">0.2%",
-    "not dead",
-    "not ie <= 9",
-    "not op_mini all"
-  ],
   "engines": {
     "node": ">=16.20.1"
   }

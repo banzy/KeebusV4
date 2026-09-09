@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale = 1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no" />
+
+    <meta name="description" content="Iot for the Industry 4.0">
+    <meta name="author" content="Keebus Ltd">
+    <meta name="keyword" content="Iot,Industry 4.0">
+    <meta http-equiv="cache-control" content="max-age=3600" />
+    <title>Keebus Industrial</title>
+    <link rel="manifest" href="/manifest.json">
+    <link rel="shortcut icon" href="/favicons/favicon.ico">
+  </head>
+
+  <body class="app sidebar-compact">
+    <div id="root"></div>
+    <script type="module" src="/source/index.jsx"></script>
+
+    <script>
+      if (window.location.href.indexOf('localhost')!==-1) {
+          window.OneSignal = window.OneSignal || [];
+            OneSignal.push(function() {
+              OneSignal.init({
+                appId: "e46aa52a-4665-4584-b21b-d460a40e980e",
+                notifyButton: {
+                  enable: true,
+                },
+              })
+            })
+        }
+    </script>
+  </body>
+</html>

@@ -4,8 +4,6 @@
  mourner.github.io/simplify-js
 */
 
-(function () { 
-
 // to suit your point format, run search/replace for '[0]' and '[1]';
 // for 3D version, see 3d branch (configurability would draw significant performance overhead)
 
@@ -98,6 +96,4 @@ function simplify(points, tolerance, highestQuality) {
     return points
 }
 
-module.exports = simplify
-
-})()
+export default simplify;

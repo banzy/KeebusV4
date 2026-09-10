@@ -114,7 +114,13 @@ const main = {
       ? arrObjs.sort((a, b) => (a[k] >= b[k] ? 1 : -1))
       : arrObjs.sort((a, b) => (a[k] < b[k] ? 1 : -1));
   },
-  async getRecordsMapProm(collection, query = {}, project = {}, limit = 1, sort = 1) {
+  async getRecordsMapProm(
+    collection,
+    query = {},
+    project = {},
+    limit = 1,
+    sort = 1,
+  ) {
     if (sort === 1) sort = { _id: 1 };
     else if (sort === -1 || sort === '') sort = { _id: -1 };
     try {
@@ -203,7 +209,7 @@ const main = {
           'ways:',
           ways,
           'comm exists:',
-          comm !== undefined
+          comm !== undefined,
         );
         if (comm !== undefined) {
           console.log('DEBUG COMM:', JSON.stringify(comm));
@@ -261,9 +267,9 @@ const main = {
                 console.log(
                   chalk.bgYellow.black(
                     `Duplicate alert suppressed: value=${cval}, setpoint=${setpoint}, last sent ${Math.round(
-                      minutesDiff
-                    )} min ago`
-                  )
+                      minutesDiff,
+                    )} min ago`,
+                  ),
                 );
               }
             }
@@ -313,7 +319,7 @@ const main = {
             'isValid:',
             tools.is_valid_email(sendTo),
             'ways[0]:',
-            ways.substr(0, 1)
+            ways.substr(0, 1),
           );
 
           if (ways.substr(0, 1) === '1' && tools.is_valid_email(sendTo)) {
@@ -326,7 +332,9 @@ const main = {
                 html: textMsgHTML || '<h4>Test html email OK!</h4>',
               })
               .then((info) =>
-                console.log(chalk.yellow('Message sent:', info && info.messageId))
+                console.log(
+                  chalk.yellow('Message sent:', info && info.messageId),
+                ),
               )
               .catch((err) => console.log('Error occurred. ' + err.message));
           }
@@ -357,22 +365,22 @@ const main = {
               else
                 console.log(
                   chalk.yellow(
-                    'Push message sent to: ' + comm[2].pushover[1].user
-                  )
+                    'Push message sent to: ' + comm[2].pushover[1].user,
+                  ),
                 );
             });
           }
 
           if (comm[3].telegram && ways.substr(3, 1) === '1') {
             axios
-              .post('https://keebus.pro/sendTelegram', {
+              .post('https://keebus.cc/sendTelegram', {
                 id: comm[3].telegram,
                 msg: 'Keebus Alert \r\n' + textMsg,
               })
               .then(() =>
                 console.log(
-                  chalk.yellow('Telegram message sent to: ' + comm[3].telegram)
-                )
+                  chalk.yellow('Telegram message sent to: ' + comm[3].telegram),
+                ),
               )
               .catch((err) => console.log('error telegram', err.message));
           }
@@ -390,7 +398,7 @@ const main = {
           };
 
           main.insertRecord(db_MAIN, 'events', evtObj, (e) =>
-            console.log('INS', e)
+            console.log('INS', e),
           );
           if (io)
             io.emit(query.idDevice, {
@@ -401,20 +409,20 @@ const main = {
         } else {
           console.log(
             chalk.bgYellow.black(
-              'No matched conditions for sending alert or missing fields for delivering!'
-            )
+              'No matched conditions for sending alert or missing fields for delivering!',
+            ),
           );
         }
       } else {
         console.log(
           chalk.red(
-            ':::::::::::::::::: > no matching conditions for sending alarm.'
-          )
+            ':::::::::::::::::: > no matching conditions for sending alarm.',
+          ),
         );
       }
     };
     aggrAction(db_MAIN).catch((e) =>
-      console.log(chalk.red('callAction error:', e.message))
+      console.log(chalk.red('callAction error:', e.message)),
     );
   },
   async syncDB(source, target, cb) {
@@ -425,22 +433,22 @@ const main = {
         const collection = c.name;
         if (notSync.includes(collection)) continue;
         const targetId = await new Promise((r) =>
-          main.lastIDs(target, collection, r)
+          main.lastIDs(target, collection, r),
         );
         const obj =
           targetId !== false
             ? { query: { _id: { $gt: safeObjectId(targetId) } } }
             : { query: {} };
         const rs = await new Promise((r) =>
-          main.getRecords(source, collection, obj, r)
+          main.getRecords(source, collection, obj, r),
         );
         console.log(
-          chalk.greenBright(`Sync records on ${collection}: ${rs.length}`)
+          chalk.greenBright(`Sync records on ${collection}: ${rs.length}`),
         );
         main.sortObjectsbyKey(rs, '_id');
         for (const record of rs) {
           await new Promise((r) =>
-            main.insertRecord(target, collection, record, r)
+            main.insertRecord(target, collection, record, r),
           );
         }
       }
@@ -469,7 +477,7 @@ const main = {
       if (obj.idTime !== undefined) obj.idTime = new Date(obj.idTime);
       const result = await dbo.collection(collection).insertOne(obj);
       console.log(
-        chalk.yellow('Document in: ' + collection + ' : ' + result.insertedId)
+        chalk.yellow('Document in: ' + collection + ' : ' + result.insertedId),
       );
       if (cb) cb(result.insertedId);
       return result.insertedId;
@@ -524,14 +532,57 @@ const main = {
     });
   },
   UDPcode: {
-    A: 'idDevice', B: 'IL0', C: 'IL1', D: 'IL2', E: 'IL3', F: 'PW0', G: 'PW1',
-    H: 'PW2', I: 'PW3', J: 'PR0', K: 'PR1', L: 'PR2', M: 'PR3', N: 'PF0',
-    O: 'PF1', P: 'PF2', Q: 'PF3', R: 'AI0', S: 'ILB', T: 'PWB', U: 'PRB',
-    V: 'PFB', W: 'KWB', X: 'KRB', Y: 'VL0', Z: 'DI', a: 'BAT', b: 'DBM',
-    c: 'RL1', d: 'FS1', e: 'FS2', f: 'CN1', g: 'CN2', h: 'KW0', i: 'KW1',
-    j: 'KW2', k: 'KW3', l: 'KR0', m: 'KR1', n: 'KR2', o: 'KR3', p: 'CT1',
-    q: 'CP1', r: 'CT2', s: 'CP2', t: 'TP1', u: 'TP2', v: 'RS1', w: 'RS2',
-    x: 'RS3', y: 'RS4',
+    A: 'idDevice',
+    B: 'IL0',
+    C: 'IL1',
+    D: 'IL2',
+    E: 'IL3',
+    F: 'PW0',
+    G: 'PW1',
+    H: 'PW2',
+    I: 'PW3',
+    J: 'PR0',
+    K: 'PR1',
+    L: 'PR2',
+    M: 'PR3',
+    N: 'PF0',
+    O: 'PF1',
+    P: 'PF2',
+    Q: 'PF3',
+    R: 'AI0',
+    S: 'ILB',
+    T: 'PWB',
+    U: 'PRB',
+    V: 'PFB',
+    W: 'KWB',
+    X: 'KRB',
+    Y: 'VL0',
+    Z: 'DI',
+    a: 'BAT',
+    b: 'DBM',
+    c: 'RL1',
+    d: 'FS1',
+    e: 'FS2',
+    f: 'CN1',
+    g: 'CN2',
+    h: 'KW0',
+    i: 'KW1',
+    j: 'KW2',
+    k: 'KW3',
+    l: 'KR0',
+    m: 'KR1',
+    n: 'KR2',
+    o: 'KR3',
+    p: 'CT1',
+    q: 'CP1',
+    r: 'CT2',
+    s: 'CP2',
+    t: 'TP1',
+    u: 'TP2',
+    v: 'RS1',
+    w: 'RS2',
+    x: 'RS3',
+    y: 'RS4',
   },
   parserUDPCode: (inputStr) => {
     inputStr = inputStr.split('_');
@@ -586,7 +637,8 @@ const main = {
     let widget = ret[0];
 
     if (SHOW_REQUEST_QUERY) console.log(':::: q', q);
-    if (q.event || q.evt) console.log('DEBUG EVENT REQUEST:', JSON.stringify(q));
+    if (q.event || q.evt)
+      console.log('DEBUG EVENT REQUEST:', JSON.stringify(q));
 
     if (widget !== undefined) {
       const obj = {};
@@ -621,7 +673,7 @@ const main = {
                 { idDevice: q.idDevice, key: eventRec },
                 widget[eventRec],
                 eventThr,
-                q
+                q,
               );
               console.log(
                 chalk.bgRed(
@@ -630,8 +682,8 @@ const main = {
                     ' ' +
                     widget[eventRec].name +
                     ': ' +
-                    widget[eventRec].eventValue
-                )
+                    widget[eventRec].eventValue,
+                ),
               );
             }
           } else {
@@ -642,15 +694,15 @@ const main = {
                 { idDevice: q.idDevice, key: eventRec },
                 widget['DI'],
                 eventThr,
-                q
+                q,
               );
               console.log(
                 chalk.bgYellow(
                   '  --->>  DI ' +
                     widget['DI'].name +
                     ': ' +
-                    widget['DI'].eventValue
-                )
+                    widget['DI'].eventValue,
+                ),
               );
             }
           }
@@ -741,9 +793,10 @@ const main = {
         }
         console.log(
           chalk.cyan(
-            dbname + ' #' + numRequest + ': Stored with _id: ' + obj._id
-          )
+            dbname + ' #' + numRequest + ': Stored with _id: ' + obj._id,
+          ),
         );
+        console.log(chalk.cyan(`:\n${JSON.stringify(q, null, 2)}`));
 
         if (SHOW_REQUEST_QUERY)
           fs.appendFile(
@@ -755,7 +808,7 @@ const main = {
             (err) => {
               if (err) throw err;
               console.log('Saved in comm.txt');
-            }
+            },
           );
 
         return obj._id !== undefined && obj._id !== null ? obj._id : false;
@@ -824,7 +877,7 @@ const main = {
       fs.appendFile(
         'eventsLog.txt',
         q.idDevice + '  ' + new Date() + ' : ' + JSON.stringify(q) + '\n',
-        () => {}
+        () => {},
       );
 
     if (connMongodb_MAIN && q.idDevice !== undefined) {
@@ -925,7 +978,7 @@ async function closeDelayedOrder(idunit) {
     { idDevice: idunit },
     { _id: 0, idDevice: 0, idTime: 0 },
     12,
-    { _id: -1 }
+    { _id: -1 },
   );
 
   if (unitinfo.lines && unitinfo.lines.length > 0) {
@@ -944,7 +997,7 @@ async function closeDelayedOrder(idunit) {
           },
           { stopblock: 0, role: 0, kisdd: 0, pernr: 0, posnr: 0, category: 0 },
           16,
-          { _id: -1 }
+          { _id: -1 },
         );
 
         if (stops.length > 0) {
@@ -954,7 +1007,7 @@ async function closeDelayedOrder(idunit) {
           logAutoOperation(
             line,
             'AutoClose_Check',
-            `Moving: ${lineIsMoving}, Counters: [${cntValues.join(', ')}]`
+            `Moving: ${lineIsMoving}, Counters: [${cntValues.join(', ')}]`,
           );
 
           if (lineIsMoving) {
@@ -966,7 +1019,7 @@ async function closeDelayedOrder(idunit) {
                     'AutoClose_Skip',
                     `Stop ${stop._id} - Duration: ${
                       Math.round(((now - stop.from) / 3600) * 10) / 10
-                    } hours`
+                    } hours`,
                   );
                   return null;
                 }
@@ -974,7 +1027,7 @@ async function closeDelayedOrder(idunit) {
                 main.updateOneRecord(
                   'linestops_010',
                   { _id: safeObjectId(stop._id) },
-                  { to: now }
+                  { to: now },
                 );
 
                 const startDate = new Date(stop.from * 1000);
@@ -985,7 +1038,7 @@ async function closeDelayedOrder(idunit) {
                   'AutoClose_Success',
                   `Stop ${
                     stop._id
-                  } - Started: ${startDate.toISOString()} - Duration: ${duration} minutes`
+                  } - Started: ${startDate.toISOString()} - Duration: ${duration} minutes`,
                 );
 
                 createIncid({
@@ -999,7 +1052,7 @@ async function closeDelayedOrder(idunit) {
                     logAutoOperation(
                       line,
                       'AutoClose_IncidentError',
-                      `Stop ${stop._id} - Error: ${incid.error}`
+                      `Stop ${stop._id} - Error: ${incid.error}`,
                     );
                   }
                 });
@@ -1013,7 +1066,7 @@ async function closeDelayedOrder(idunit) {
           }
         }
         return [];
-      })
+      }),
     );
   } else {
     return { updated: [] };
@@ -1050,9 +1103,11 @@ app.post('/pushMsgUDP', async (req, res) => {
   serverUDP.send(ack, 0, ack.length, data.port, data.ip, (err, bytes) => {
     if (!err) {
       console.log(
-        `Sent PUSH data:${ack} back to ${data.ip}:${data.port} bytes: ${bytes}`
+        `Sent PUSH data:${ack} back to ${data.ip}:${data.port} bytes: ${bytes}`,
       );
-      res.status(200).send({ pushed: msg, ip: data.ip, port: data.port, bytes });
+      res
+        .status(200)
+        .send({ pushed: msg, ip: data.ip, port: data.port, bytes });
     } else {
       console.log(`PUSH error`);
       res.status(200).send({ pushed: false });
@@ -1116,7 +1171,9 @@ async function start() {
   db_MAIN = getDb();
   connMongodb_MAIN = Boolean(db_MAIN);
   if (!connMongodb_MAIN) {
-    console.log(chalk.red('dbwriterAWS: MongoDB not connected — intake disabled'));
+    console.log(
+      chalk.red('dbwriterAWS: MongoDB not connected — intake disabled'),
+    );
   }
   await kv.ensureIndexes();
 
@@ -1127,17 +1184,17 @@ async function start() {
   // socket.io v4 server
   io = new Server(httpServer, { cors: { origin: '*' } });
 
-  // Cross-server client link to the API server (keebus.pro)
+  // Cross-server client link to the API server (keebus.cc)
   socketAmazon = ioClient(
-    process.env.SOCKET_UPSTREAM_URL || 'https://keebus.pro',
-    { secure: false, reconnection: false }
+    process.env.SOCKET_UPSTREAM_URL || 'https://keebus.cc',
+    { secure: false, reconnection: false },
   );
   socketAmazon.on('connect', function () {
-    socketAmazon.emit('refresh', 'hello server SSL keebus.pro');
-    console.log('socket connected SSL keebus.pro');
+    socketAmazon.emit('refresh', 'hello server SSL keebus.cc');
+    console.log('socket connected SSL keebus.cc');
   });
   socketAmazon.on('connect_error', (err) =>
-    console.warn('upstream socket error:', err.message)
+    console.warn('upstream socket error:', err.message),
   );
 
   // UDP intake
@@ -1147,7 +1204,9 @@ async function start() {
 
     serverUDP.on('listening', function () {
       const address = serverUDP.address();
-      console.log('UDP server listening ' + address.address + ':' + address.port);
+      console.log(
+        'UDP server listening ' + address.address + ':' + address.port,
+      );
     });
 
     serverUDP.on('message', async (msgBuf, rinfo) => {
@@ -1160,7 +1219,7 @@ async function start() {
 
       await kv.setAsync(
         body.idDevice,
-        JSON.stringify({ ip: rinfo.address, port: rinfo.port })
+        JSON.stringify({ ip: rinfo.address, port: rinfo.port }),
       );
 
       main.dbWriter({ body }, (id) => {
@@ -1176,9 +1235,9 @@ async function start() {
             rinfo.address,
             function (err, bytes) {
               console.log(
-                `sent ACK data:${ack} back to ${rinfo.address}:${rinfo.port} bytes: ${bytes}`
+                `sent ACK data:${ack} back to ${rinfo.address}:${rinfo.port} bytes: ${bytes}`,
               );
-            }
+            },
           );
         }
       });
@@ -1197,7 +1256,7 @@ async function start() {
   if (RESTART_ALERT) {
     main.pushMsg(
       'dbWriterAWS',
-      'rebooted at: ' + tools.timeConverter(Date.now() + 7200000)
+      'rebooted at: ' + tools.timeConverter(Date.now() + 7200000),
     );
     emailService
       .sendEmail({
@@ -1209,7 +1268,7 @@ async function start() {
           tools.timeConverter(Date.now() + 7200000),
       })
       .then((info) =>
-        console.log(chalk.yellow('Message sent:', info && info.messageId))
+        console.log(chalk.yellow('Message sent:', info && info.messageId)),
       )
       .catch((err) => console.log('Error occurred. ' + err.message));
   }
@@ -1217,12 +1276,16 @@ async function start() {
   console.log(chalk.blue('Keebus dbwriterAWS (V4) started'));
   const used = process.memoryUsage();
   for (let key in used) {
-    console.log(`${key} ${Math.round((used[key] / 1024 / 1024) * 100) / 100} MB`);
+    console.log(
+      `${key} ${Math.round((used[key] / 1024 / 1024) * 100) / 100} MB`,
+    );
   }
 }
 
 async function shutdown(signal) {
-  console.log(chalk.yellow(`\ndbwriterAWS received ${signal}, shutting down...`));
+  console.log(
+    chalk.yellow(`\ndbwriterAWS received ${signal}, shutting down...`),
+  );
   try {
     if (serverUDP) serverUDP.close();
     if (socketAmazon) socketAmazon.close();

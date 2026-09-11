@@ -27,7 +27,7 @@ const DAYS_PAST = 0; // warning!!!
 const AUTOMATIC_REPORT = true;
 const RED_ALERT = false;
 const LIMIT_ZERO_BLOCKS = 16;
-const NUM_ORDERS_TO_FETCH = 400;
+const COUNTER_DATASET_LIMIT = 3000;
 // const Loading = () => <div className='microGif'><img alt="gif" src={`/assets/gif/${Config.minigif}`}/></div>;
 
 const hours = ['06:00', '14:00', '22:00'];
@@ -383,7 +383,7 @@ const Stops = () => {
     try {
       // Parallelize independent API calls for better performance
       const [performData, zeroblocksreported] = await Promise.all([
-        getOrdersPerformData(activeLine, NUM_ORDERS_TO_FETCH),
+        getOrdersPerformData(activeLine, COUNTER_DATASET_LIMIT),
         getZeroBlocksDB(activeLine),
       ]);
 
@@ -775,174 +775,9 @@ const Stops = () => {
     setActiveLine(e.target.value);
   }
 
-  const startTime = '22:00';
-  const endTime = '23:59';
-  const daysOffset = 0;
-
-  // const testDataFetch = async (startTime, endTime, days = 0) => {
-  //   setProcessing(true);
-  //   try {
-  //     console.log(
-  //       'Testing data fetch for period:',
-  //       startTime,
-  //       'to',
-  //       endTime,
-  //       'days:',
-  //       days,
-  //     );
-
-  //     // Create custom periods in the format expected by getRecords
-  //     const customPeriods = {
-  //       a_tm: tools.epochAthisHMtime(startTime, days) / 1000,
-  //       b_tm: tools.epochAthisHMtime(endTime, days) / 1000,
-  //     };
-
-  //     // Pass customPeriods to getOrdersPerformData
-  //     const performData = await getOrdersPerformData(
-  //       activeLine,
-  //       NUM_ORDERS_TO_FETCH,
-  //       customPeriods,
-  //     );
-  //     // console.log('zeroblocksreported', zeroblocksreported);
-
-  //     // Filter data points within our time range
-  //     const filteredData = performData.data.filter((point) => {
-  //       return (
-  //         point[0] >= customPeriods.a_tm * 1000 &&
-  //         point[0] <= customPeriods.b_tm * 1000
-  //       );
-  //     });
-
-  //     const dataCount = filteredData.length;
-
-  //     if (dataCount > 0) {
-  //       // Calculate time difference between points
-  //       const timeDiffs = [];
-  //       for (let i = 1; i < filteredData.length; i++) {
-  //         timeDiffs.push((filteredData[i][0] - filteredData[i - 1][0]) / 1000); // Convert to seconds
-  //       }
-
-  //       // Calculate points per minute
-  //       const totalTimeSpan =
-  //         (filteredData[dataCount - 1][0] - filteredData[0][0]) / 1000 / 60; // Convert to minutes
-  //       const pointsPerMinute = dataCount / totalTimeSpan;
-
-  //       // Create a perform object based on filtered data
-  //       const filteredPerform = tools.counterPerformance(
-  //         filteredData,
-  //         false,
-  //       ) || {
-  //         arrlines: [],
-  //         merged: [],
-  //       };
-
-  //       // Use the same performance adjustment as the main app
-  //       const { blocks } = adjustPerformance(
-  //         filteredPerform,
-  //         MICRO_STOPS_THR_MINS,
-  //         FILTER_MSTOPS,
-  //       );
-
-  //       // Convert blocks to the same format as zeroblocks for consistency
-  //       const zblocks = blocks.map((block, i) => {
-  //         return {
-  //           id: i + 1,
-  //           duration: block[2] / 60,
-  //           from: `${tools.xcd(block[0])}`,
-  //           to: `${tools.xcd(block[1])}`,
-  //           timeblock: block,
-  //         };
-  //       });
-
-  //       // Test both with current reference time and with custom reference time
-  //       const filteredZblocks = filterBlocksOnShift(zblocks);
-  //       console.log(
-  //         'Filtered stops (what users currently see):',
-  //         filteredZblocks,
-  //       );
-
-  //       // Use the start of the test period as reference time to see what users would have seen then
-  //       // const customReferenceTime =
-  //       //   tools.epochAthisHMtime(startTime, days) / 1000;
-  //       // const filteredZblocksAtTestTime = filterBlocksOnShift(
-  //       //   zblocks,
-  //       //   customReferenceTime
-  //       // );
-  //       // console.log(
-  //       //   'Filtered stops (what users would have seen at that time):',
-  //       //   filteredZblocksAtTestTime
-  //       // );
-
-  //       const stats = {
-  //         totalPoints: dataCount,
-  //         timeSpanMinutes: totalTimeSpan.toFixed(2),
-  //         pointsPerMinute: pointsPerMinute.toFixed(2),
-  //         firstPoint: new Date(filteredData[0][0]).toLocaleString(),
-  //         lastPoint: new Date(filteredData[dataCount - 1][0]).toLocaleString(),
-  //         queryPeriod: `${startTime}-${endTime}`,
-  //         detectedStops: blocks.length,
-  //         stops: zblocks,
-  //       };
-
-  //       console.log('Data Point Statistics:', stats);
-  //       console.log('Detected stops:', zblocks);
-
-  //       toast.success(
-  //         <div>
-  //           <span className="titletoast">Data Analysis</span>
-  //           <br />
-  //           Total Points: {dataCount}
-  //           <br />
-  //           Time Span: {totalTimeSpan.toFixed(2)} minutes
-  //           <br />
-  //           Points/Minute: {pointsPerMinute.toFixed(2)}
-  //           <br />
-  //           Detected Stops: {blocks.length}
-  //           <br />
-  //           <span className="titletoast">Time Range</span>
-  //           <br />
-  //           From: {new Date(filteredData[0][0]).toLocaleTimeString()}
-  //           <br />
-  //           To: {new Date(filteredData[dataCount - 1][0]).toLocaleTimeString()}
-  //           <br />
-  //         </div>,
-  //       );
-
-  //       return stats;
-  //     } else {
-  //       const errorInfo = {
-  //         error: 'No data found in time range',
-  //         queryPeriod: `${startTime}-${endTime}`,
-  //         line: activeLine,
-  //       };
-  //       console.log('Data fetch error:', errorInfo);
-
-  //       toast.error(
-  //         <div>
-  //           <span className="titletoast">Data test failed</span>
-  //           <br />
-  //           No data found in range {startTime}-{endTime}
-  //           <br />
-  //           Line: {activeLine}
-  //         </div>,
-  //       );
-
-  //       return errorInfo;
-  //     }
-  //   } catch (error) {
-  //     console.error('Error in data fetch test:', error);
-  //     toast.error(
-  //       <div>
-  //         <span className="titletoast">Data test error</span>
-  //         <br />
-  //         {error.message || 'Unknown error occurred'}
-  //       </div>,
-  //     );
-  //     return { error: error.message || 'Unknown error occurred' };
-  //   } finally {
-  //     setProcessing(false);
-  //   }
-  // };
+  // const startTime = '22:00';
+  // const endTime = '23:59';
+  // const daysOffset = 0;
 
   return (
     <div id="stops">

@@ -30,7 +30,7 @@ const emailService = require('./src/services/emailService');
 
 // Dedicated intake port for HTTP and UDP device traffic. It must never inherit
 // the API's PORT: both processes run on the same host and need distinct ports.
-const PORT = parseInt(process.env.DBWRITER_PORT, 10) || 50651;
+const PORT = config.deviceWriter.port;
 const emailFrom = process.env.EMAIL_FROM || 'info@keebus.com';
 const ALERT_DUPLICATE_WINDOW_MINUTES = 60;
 const RESTART_ALERT = config.telegram.restartAlert;

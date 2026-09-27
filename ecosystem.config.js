@@ -7,7 +7,7 @@ module.exports = {
       interpreter: 'node',
       env: {
         NODE_ENV: 'production',
-        PORT: 3000,
+        KEEBUS_API_PORT: 3000
       },
       instances: 1,
       exec_mode: 'fork',
@@ -15,7 +15,7 @@ module.exports = {
       max_memory_restart: '500M',
       error_file: './logs/server-error.log',
       out_file: './logs/server-out.log',
-      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z'
     },
     {
       name: 'dbwriterAWS',
@@ -24,7 +24,7 @@ module.exports = {
       interpreter: 'node',
       env: {
         NODE_ENV: 'production',
-        DBWRITER_PORT: 50651,
+        DBWRITER_PORT: 50651
       },
       instances: 1,
       exec_mode: 'fork',
@@ -32,7 +32,7 @@ module.exports = {
       max_memory_restart: '500M',
       error_file: './logs/dbwriter-error.log',
       out_file: './logs/dbwriter-out.log',
-      log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
-    },
-  ],
+      log_date_format: 'YYYY-MM-DD HH:mm:ss Z'
+    }
+  ]
 };

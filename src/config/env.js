@@ -24,6 +24,18 @@ const parseArray = (val, defaultVal = []) => {
     .filter(Boolean);
 };
 
+// Keep the two Node services independent. Do not use the generic PORT
+// variable here: an inherited deployment value must never make the API and
+// device writer select the same listening port.
+const apiPort = parseIntDefault(process.env.KEEBUS_API_PORT, 3000);
+const dbwriterPort = parseIntDefault(process.env.DBWRITER_PORT, 50651);
+
+if (apiPort === dbwriterPort) {
+  throw new Error(
+    `KEEBUS_API_PORT (${apiPort}) and DBWRITER_PORT (${dbwriterPort}) must be different.`,
+  );
+}
+
 const defaultWhiteIPs = [
   '146.70.129.20',
   '185.209.193.2',
@@ -49,10 +61,11 @@ const config = {
   isProduction: (process.env.NODE_ENV || '').toLowerCase() === 'production',
 
   server: {
-    // The public API runs separately from the device-ingestion worker. Keep
-    // this default distinct from DBWRITER_PORT (50651) so a missing PM2 env
-    // value cannot make both Node processes fight for the same socket.
-    port: parseIntDefault(process.env.PORT, 3000),
+    port: apiPort,
+  },
+
+  deviceWriter: {
+    port: dbwriterPort,
   },
 
   mongo: {

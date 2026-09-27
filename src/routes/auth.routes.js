@@ -10,11 +10,12 @@ const dbService = require('../services/dbService');
 const emailService = require('../services/emailService');
 const { getDb } = require('../config/database');
 const authorizer = require('../utils/authorizer');
-const { isAuthorizedPromise } = require('../middleware/auth');
+const { isAuthorizedPromise, requireJwtAuth } = require('../middleware/auth');
 
 const router = express.Router();
 const cryptr = new Cryptr(config.security.cryptrSecret);
 const EXP_HOURS = 8;
+const RECORDS_AUTH_COLLECTIONS = new Set(['units', 'widgets']);
 
 function getJwtKey() {
   try {
@@ -193,6 +194,40 @@ router.post('/log', async (req, res) => {
   } catch (err) {
     console.error('/log error:', err.message);
     return res.status(500).json({ error: true, message: err.message });
+  }
+});
+
+// POST /recordsAuth
+// Compatibility read endpoint used by the existing dashboard and login flow.
+// It intentionally permits only the two collections the browser uses and
+// requires the same JWT that /log issues.
+router.post('/recordsAuth', requireJwtAuth, async (req, res) => {
+  const q = req.body || {};
+  if (!RECORDS_AUTH_COLLECTIONS.has(q.collection)) {
+    return res.status(400).json({ error: 'collection not allowed' });
+  }
+
+  const query = q.query && typeof q.query === 'object' ? q.query : {};
+  const projection =
+    q.projection && typeof q.projection === 'object' ? q.projection : {};
+  const sort = q.sort && typeof q.sort === 'object' ? q.sort : { _id: -1 };
+  const requestedLimit = Number.parseInt(q.limit, 10);
+  const limit = Number.isFinite(requestedLimit)
+    ? Math.min(Math.max(requestedLimit, 0), 10000)
+    : 0;
+
+  try {
+    const records = await dbService.getRecordsMap(
+      q.collection,
+      query,
+      projection,
+      limit,
+      sort,
+    );
+    return res.status(200).json(records);
+  } catch (err) {
+    console.error('recordsAuth error:', err.message);
+    return res.status(500).json({ error: 'failed to read records' });
   }
 });
 

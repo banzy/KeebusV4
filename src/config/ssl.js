@@ -19,7 +19,9 @@ function getSslCredentials() {
   for (const pair of candidates) {
     try {
       if (fs.existsSync(pair.cert) && fs.existsSync(pair.key)) {
-        console.log(chalk.keyword('lime')(`Loaded SSL certs from: ${pair.cert}`));
+        console.log(
+          chalk.keyword('lime')(`Loaded SSL certs from: ${pair.cert}`),
+        );
         return {
           cert: fs.readFileSync(pair.cert, 'utf8'),
           key: fs.readFileSync(pair.key, 'utf8'),
@@ -31,7 +33,9 @@ function getSslCredentials() {
   }
 
   console.warn(
-    chalk.yellow('Warning: No valid SSL certificates found on configured paths.'),
+    chalk.yellow(
+      'Warning: No valid SSL certificates found on configured paths.',
+    ),
   );
   return null;
 }

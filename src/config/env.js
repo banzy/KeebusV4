@@ -49,7 +49,10 @@ const config = {
   isProduction: (process.env.NODE_ENV || '').toLowerCase() === 'production',
 
   server: {
-    port: parseIntDefault(process.env.PORT, 50651),
+    // The public API runs separately from the device-ingestion worker. Keep
+    // this default distinct from DBWRITER_PORT (50651) so a missing PM2 env
+    // value cannot make both Node processes fight for the same socket.
+    port: parseIntDefault(process.env.PORT, 3000),
   },
 
   mongo: {

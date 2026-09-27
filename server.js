@@ -61,22 +61,40 @@ app.use(globalErrorHandler);
 async function startServer() {
   console.log(chalk.blue('Starting Keebus Platform Modern Server...'));
 
-  // 1. Initialize MongoDB
+  // Claim the API port before initializing external clients or background jobs.
+  // A bad deployment can then fail without starting a second Telegram poller,
+  // cron schedule, or intelligence worker.
+  const port = config.server.port;
+  const server = http.createServer(app);
+
+  // Attach Socket.IO before accepting connections.
+  initSockets(server);
+
+  // Handle bind errors explicitly so PM2 receives a clean startup failure
+  // instead of Node raising an unhandled Server "error" event.
+  await new Promise((resolve, reject) => {
+    const onError = (err) => {
+      server.off('listening', onListening);
+      reject(err);
+    };
+    const onListening = () => {
+      server.off('error', onError);
+      console.log(chalk.green(`>>> Keebus Modern Server listening on port ${port} <<<`));
+      resolve();
+    };
+
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port);
+  });
+
+  // Initialize dependencies only after this process owns its HTTP port.
   await initDatabase();
-
-  // 2. Initialize MongoDB KV Store Indexes
   await ensureKvIndexes();
-
-  // 3. Initialize Telegram Bot
   telegramService.initTelegram();
-
-  // 4. Check Atomic Clock DST
   await atomicTimeService.checkAtomic();
-
-  // 5. Start Intelligence Polling if enabled
   intelligenceService.maybeStartIntelligencePolling();
 
-  // 5b. Scheduled jobs
   // Daily 06:00 — refresh atomic time and recompute DST for time handling.
   cron.schedule('0 6 * * *', () => {
     console.log(chalk.green(':::::::: > Daily check Atomic Time / DST :::'));
@@ -88,17 +106,6 @@ async function startServer() {
   cron.schedule('0 4 * * 1', () => {
     console.log(chalk.yellow('Scheduled weekly reboot...'));
     process.exit(0);
-  });
-
-  // 6. Setup HTTP Server (HTTPS is handled by AWS in front of the instance)
-  const port = config.server.port;
-  const server = http.createServer(app);
-
-  // 7. Attach Socket.IO
-  initSockets(server);
-
-  server.listen(port, () => {
-    console.log(chalk.green(`>>> Keebus Modern Server listening on port ${port} <<<`));
   });
 
   // Graceful Shutdown

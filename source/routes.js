@@ -1,6 +1,5 @@
 import React from 'react';
 // import Loadable from 'react-loadable';
-import DefaultLayout from './containers/DefaultLayout';
 // import Config from './views/components/config';
 // import DashboardContainer from './containers/Dashboard'
 
@@ -20,7 +19,6 @@ const Units = React.lazy(() => import('./views/Units'));
 // https://github.com/ReactTraining/react-router/tree/master/packages/react-router-config
 
 export default [
-  { path: '/', exact: true, name: 'Home', component: DefaultLayout },
   { path: '/dashboard', name: 'Dashboard', component: Dashboard },
   { path: '/forms', name: 'Forms', component: Forms },
   { path: '/settings', name: 'Settings', component: Settings },

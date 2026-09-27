@@ -50,23 +50,6 @@ const config = {
 
   server: {
     port: parseIntDefault(process.env.PORT, 50651),
-    sslPort: parseIntDefault(process.env.SSLPORT, 56712),
-    useSSL: parseBool(process.env.USE_SSL, false),
-  },
-
-  ssl: {
-    certPath:
-      process.env.SSL_CERT_PATH ||
-      path.join(__dirname, '../../certif/keebus.pro-0001/fullchain.pem'),
-    keyPath:
-      process.env.SSL_KEY_PATH ||
-      path.join(__dirname, '../../certif/keebus.pro-0001/privkey.pem'),
-    localCertPath:
-      process.env.LOCAL_SSL_CERT ||
-      path.join(__dirname, '../../localcert/certkeebus.pem'),
-    localKeyPath:
-      process.env.LOCAL_SSL_KEY ||
-      path.join(__dirname, '../../localcert/key.pem'),
   },
 
   mongo: {

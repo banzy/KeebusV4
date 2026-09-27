@@ -1,6 +1,5 @@
 const express = require('express');
 const http = require('http');
-const https = require('https');
 const path = require('path');
 const cors = require('cors');
 const compression = require('compression');
@@ -11,7 +10,6 @@ const cron = require('node-cron');
 const config = require('./src/config/env');
 const { initDatabase, closeDatabase } = require('./src/config/database');
 const { ensureIndexes: ensureKvIndexes } = require('./src/config/kvStore');
-const { getSslCredentials } = require('./src/config/ssl');
 const { ipFilter } = require('./src/middleware/ipFilter');
 const { notFoundHandler, globalErrorHandler } = require('./src/middleware/errorHandler');
 const { initSockets } = require('./src/sockets');
@@ -21,6 +19,11 @@ const intelligenceService = require('./src/services/intelligenceService');
 const routes = require('./src/routes');
 
 const app = express();
+
+// TLS is terminated by AWS in front of the instance (Lightsail-managed
+// certificate), so Node serves plain HTTP. Trust the first proxy hop so
+// req.ip reflects the real client instead of the proxy address.
+app.set('trust proxy', 1);
 
 // Global Middlewares
 app.use(cors());
@@ -87,19 +90,9 @@ async function startServer() {
     process.exit(0);
   });
 
-  // 6. Setup HTTP/HTTPS Server
-  let server;
-  let port = config.server.port;
-  const sslCreds = config.server.useSSL ? getSslCredentials() : null;
-
-  if (sslCreds) {
-    server = https.createServer(sslCreds, app);
-    port = config.server.sslPort;
-    console.log(chalk.keyword('lime')(`Running in HTTPS mode on port ${port}`));
-  } else {
-    server = http.createServer(app);
-    console.log(chalk.yellow(`Running in HTTP mode on port ${port}`));
-  }
+  // 6. Setup HTTP Server (HTTPS is handled by AWS in front of the instance)
+  const port = config.server.port;
+  const server = http.createServer(app);
 
   // 7. Attach Socket.IO
   initSockets(server);
@@ -112,7 +105,7 @@ async function startServer() {
   const shutdown = async (signal) => {
     console.log(chalk.yellow(`\nReceived ${signal}. Shutting down gracefully...`));
     server.close(() => {
-      console.log('HTTP/S server closed.');
+      console.log('HTTP server closed.');
     });
     await closeDatabase();
     console.log('Database connections closed. Process exiting.');

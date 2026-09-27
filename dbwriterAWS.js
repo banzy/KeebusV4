@@ -373,7 +373,7 @@ const main = {
 
           if (comm[3].telegram && ways.substr(3, 1) === '1') {
             axios
-              .post('https://keebus.cc/sendTelegram', {
+              .post('https://keebus.pro/sendTelegram', {
                 id: comm[3].telegram,
                 msg: 'Keebus Alert \r\n' + textMsg,
               })
@@ -1184,14 +1184,14 @@ async function start() {
   // socket.io v4 server
   io = new Server(httpServer, { cors: { origin: '*' } });
 
-  // Cross-server client link to the API server (keebus.cc)
+  // Cross-server client link to the API server (keebus.pro)
   socketAmazon = ioClient(
-    process.env.SOCKET_UPSTREAM_URL || 'https://keebus.cc',
+    process.env.SOCKET_UPSTREAM_URL || 'https://keebus.pro',
     { secure: false, reconnection: false },
   );
   socketAmazon.on('connect', function () {
-    socketAmazon.emit('refresh', 'hello server SSL keebus.cc');
-    console.log('socket connected SSL keebus.cc');
+    socketAmazon.emit('refresh', 'hello server SSL keebus.pro');
+    console.log('socket connected SSL keebus.pro');
   });
   socketAmazon.on('connect_error', (err) =>
     console.warn('upstream socket error:', err.message),

@@ -503,7 +503,8 @@ const Stops = () => {
     try {
       const response = await fetchWithRetry(config);
 
-      const cats = response?.data;
+      // fetchWithRetry already unwraps Axios's response.data.
+      const cats = response;
       const tokenStatus = response?.tokenStatus;
 
       if (tokenStatus?.expired) {

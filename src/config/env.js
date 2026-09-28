@@ -111,7 +111,7 @@ const config = {
     token: process.env.TELEGRAM_TOKEN || '',
     cryptoToken: process.env.TELEGRAM_CRYPTO_TOKEN || '',
     groupId: process.env.TELEGRAM_GROUP_ID || '-1001417099841',
-    adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || 0,
+    adminChatId: process.env.TELEGRAM_ADMIN_CHAT_ID || '935107208',
     restartAlert: parseBool(process.env.RESTART_ALERT, false),
   },
 

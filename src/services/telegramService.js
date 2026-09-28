@@ -36,7 +36,9 @@ function initTelegram() {
       if (config.telegram.restartAlert) {
         bot.sendMessage(config.telegram.adminChatId, 'keebus.pro re-started', {
           parse_mode: 'HTML',
-        }).catch(() => {});
+        }).catch((err) => {
+          console.error('Telegram restart-alert send failed:', err.message);
+        });
       }
       console.log(chalk.keyword('lime')('Telegram bot initialized.'));
     }

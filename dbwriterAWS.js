@@ -791,12 +791,12 @@ const main = {
               });
           }
         }
-        console.log(
-          chalk.cyan(
-            dbname + ' #' + numRequest + ': Stored with _id: ' + obj._id,
-          ),
-        );
-        console.log(chalk.cyan(`:\n${JSON.stringify(q, null, 2)}`));
+        // console.log(
+        //   chalk.cyan(
+        //     dbname + ' #' + numRequest + ': Stored with _id: ' + obj._id,
+        //   ),
+        // );
+        // console.log(chalk.cyan(`:\n${JSON.stringify(q, null, 2)}`));
 
         if (SHOW_REQUEST_QUERY)
           fs.appendFile(
@@ -857,7 +857,7 @@ const main = {
         ? req.body
         : req.query;
 
-    console.log('-----------------------------------------------------');
+    // console.log('-----------------------------------------------------');
 
     let strParsed = {};
     if (q.e !== undefined) {
@@ -865,7 +865,7 @@ const main = {
       q = strParsed;
       console.log('UDP parsed:', q);
     } else {
-      console.log('idDevice > ' + q.idDevice);
+      console.log('id: > ' + q.idDevice);
     }
 
     if (q.event || q.evt)

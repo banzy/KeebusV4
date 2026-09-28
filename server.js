@@ -30,7 +30,9 @@ app.use(cors());
 app.use(compression());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(morgan('dev'));
+app.use(morgan('dev', {
+  skip: (req) => req.path.startsWith('/assets/'),
+}));
 
 // IP Filter
 app.use(ipFilter);

@@ -490,7 +490,7 @@ router.all('/apigraph', async (req, res) => {
     return res.status(200).send({ avg: 0, dataset: [] });
   }
 
-  const records = await dbService.getRecordsParams(q);
+  const records = await dbService.getRecordbyParam(q);
   if (q.seconds && records && Array.isArray(records.dataset)) {
     for (let i = 0; i < records.dataset.length; i++) {
       records.dataset[i][0] = records.dataset[i][0] / 1000;
@@ -502,11 +502,18 @@ router.all('/apigraph', async (req, res) => {
 // POST /getparamsrecs
 router.post('/getparamsrecs', async (req, res) => {
   const q = req.body;
-  if (q.idDevice) {
+  if (q.idDevice !== undefined) {
     const records = await dbService.getRecordsParams(q);
     return res.status(200).send(records);
   }
-  return res.status(200).send(false);
+  const now = Date.now();
+  return res.status(200).send({
+    dataset: [
+      [now, 0],
+      [now + 1000, 0],
+      [now + 2000, 0],
+    ],
+  });
 });
 
 // GET /getDataAlert

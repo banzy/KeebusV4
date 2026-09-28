@@ -173,7 +173,69 @@ const dbService = {
     return results;
   },
 
+  // Multi-parameter series for /getparamsrecs:
+  // { IL0: [[[epochSec, v], ...]], PW0: [[...]], ... }, or false when empty.
   async getRecordsParams(q, cb) {
+    const db = getDb();
+    if (!db) {
+      if (cb) cb(false);
+      return false;
+    }
+
+    q.idDevice = String(q.idDevice || '');
+    const wanted = q.params || ['IL0', 'PW0', 'PF0', 'KW0', 'KR0'];
+    const limit = parseInt(q.limit, 10) || 14400;
+    const collectionName = 'kvalues_' + q.idDevice.substring(2, 5);
+    const query = {
+      idDevice: q.idDevice,
+      _id: {
+        $lte: safeObjectId(q.a) || objectIdFromEpoch(Math.floor(Date.now() / 1000) + 120),
+      },
+    };
+    if (q.b !== undefined) query._id.$gte = safeObjectId(q.b);
+
+    try {
+      const records = await db
+        .collection(collectionName)
+        .find(query)
+        .project({ reads: 1 })
+        .sort({ _id: 1 })
+        .limit(limit)
+        .toArray();
+
+      if (records.length === 0 || !records[0].reads) {
+        if (cb) cb(false);
+        return false;
+      }
+
+      const series = {};
+      wanted.forEach((w) => {
+        series[w] = [];
+      });
+      records.forEach((rec) => {
+        if (!Array.isArray(rec.reads)) return;
+        const ts = getUnixTimeObjectId(rec._id);
+        wanted.forEach((w) => {
+          const read = rec.reads.find((r) => r.k === w);
+          if (read !== undefined) series[w].push([ts, read.v]);
+        });
+      });
+
+      const obj = {};
+      wanted.forEach((w) => {
+        obj[w] = [series[w]];
+      });
+      if (cb) cb(obj);
+      return obj;
+    } catch (err) {
+      console.error('getRecordsParams error:', err.message);
+      if (cb) cb(false);
+      return false;
+    }
+  },
+
+  // Single-parameter series for /apigraph: { avg, dataset: [[epochMs, v], ...] }.
+  async getRecordbyParam(q, cb) {
     const db = getDb();
     if (!db) {
       const empty = { avg: 0, dataset: [] };
@@ -263,7 +325,7 @@ const dbService = {
       if (cb) cb(obj);
       return obj;
     } catch (err) {
-      console.error('getRecordsParams error:', err.message);
+      console.error('getRecordbyParam error:', err.message);
       const empty = { avg: 0, dataset: [] };
       if (cb) cb(empty);
       return empty;

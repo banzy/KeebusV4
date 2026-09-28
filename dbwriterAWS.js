@@ -864,8 +864,6 @@ const main = {
       strParsed = main.parserUDPCode(q.e);
       q = strParsed;
       console.log('UDP parsed:', q);
-    } else {
-      console.log('id: > ' + q.idDevice);
     }
 
     if (q.event || q.evt)
@@ -883,6 +881,7 @@ const main = {
     if (connMongodb_MAIN && q.idDevice !== undefined) {
       q.idDevice = q.idDevice + '';
       const idDbWrite = await main.mainAction(db_MAIN, 'db_MAIN', q);
+      console.log('id: > ' + q.idDevice + ' - ' + idDbWrite);
 
       if (q.idDevice.substring(3, 6) === '010') {
         main.lastCloseCheck = main.lastCloseCheck || {};

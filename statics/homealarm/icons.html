@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Particle - Internet Switch</title>
+    
+	<link rel='stylesheet' href='https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css'>
+
+
+  <style>
+
+body {
+  margin:0;
+  padding:0;
+  background: #262626;
+}
+
+.relay ul {
+  margin:0;
+  padding:0;
+  display:flex;
+  position: absolute;
+  top: 50%;
+  left:50%;
+  transform: translate(-50%, -50%);
+}
+
+.relay ul li {
+  list-style:none;
+  margin: 0 15px;
+}
+
+.relay ul li span {
+  position: relative;
+  display: block;
+  width: 60px;
+  height: 60px;
+  text-align: center;
+  line-height: 60px;
+  background: #171515;
+  border-radius: 50%;
+  font-size: 30px;
+  color: #2f2f2f;
+  transition: .5s;
+  cursor: pointer;
+}
+
+.relay ul li span:before {
+  content: '';
+  position: absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background: #d35400;
+  transition: .5s;
+  transform: scale(.9);
+  z-index: -1;
+}
+.relay ul li.green span:before {
+  content: '';
+  position: absolute;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background: #07d300;
+  transition: .5s;
+  transform: scale(.9);
+  z-index: -1;
+}
+
+.relay ul li span:hover:before {
+  transform: scale(1.18);
+  box-shadow: 0 0 15px #d35400;
+  filter: blur(3px);
+}
+
+.relay ul li.green span:hover:before {
+  transform: scale(1.18);
+  box-shadow: 0 0 15px #07d300;
+  filter: blur(3px);
+}
+
+.relay ul li span:hover, ul li span.active {
+  color: #ffa502;
+  box-shadow: 0 0 15px #d35400;
+  text-shadow: 0 0 15px #d35400;
+}
+.relay ul li.green span:hover, ul li.green span.active {
+  color: #67ff02;
+  box-shadow: 0 0 15px #00992e;
+  text-shadow: 0 0 15px #00992e;
+}
+
+.relay ul li span.active:active {
+  color: #ffe3a8;
+  box-shadow: 0 0 15px #fad711;
+  text-shadow: 0 0 15px #fad711;
+}
+
+.relay ul li span.active {
+  color: #ffa502;
+  box-shadow: 0 0 15px #d35400;
+  text-shadow: 0 0 15px #d35400;
+}
+.relay ul li.green span.active {
+    color: #02ff17;
+    box-shadow: 0 0 15px #22d300;
+    text-shadow: 0 0 15px #00d39d;
+}
+
+
+</style>
+
+</head>
+<body>
+
+    <div class="relay">
+          <ul>
+            <li><span><i class="fa fa-globe" aria-hidden="true"></i></span></li>
+            <li><span class="active"><i class="fa fa-power-off" aria-hidden="true"></i></span></li>
+            <li class="green"><span><i class="fa fa-home" aria-hidden="true"></i></a></li>
+          </ul>
+      </div>
+
+</body>
+</html>

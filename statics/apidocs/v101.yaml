@@ -1,0 +1,154 @@
+---
+swagger: "2.0"
+info:
+  version: "1.0.1"
+  title: "Keebus API"
+host: "keebus.pro"
+basePath: "/"
+schemes:
+- "https"
+paths:
+  /api/valuesByUnit:
+    get:
+      tags:
+      - "Params"
+      summary: "read param by unit"
+      description: "By passing in unit ID and date we will get the values related\
+        \ to that time or the the latest ones\n"
+      operationId: "read"
+      produces:
+      - "application/json"
+      parameters:
+      - name: "id"
+        in: "query"
+        description: "unit id"
+        required: true
+        type: "number"
+      - name: "lte"
+        in: "query"
+        description: "date lower or equal"
+        required: false
+        type: "number"
+      - name: "gte"
+        in: "query"
+        description: "date greater or equal"
+        required: false
+        type: "number"
+      - name: "auth"
+        in: "header"
+        description: "authorization header"
+        required: false
+        type: "string"
+      responses:
+        "200":
+          description: "search results matching criteria"
+          schema:
+            $ref: "#/definitions/valuesByUnit"
+        "400":
+          description: "bad input parameter"
+  /api/countersByOrder:
+    get:
+      tags:
+      - "Orders"
+      summary: "counters by order"
+      description: "By passing in the ID or ref's order we will receive the counters\
+        \ related to that order\n"
+      operationId: "countersByOrder"
+      produces:
+      - "application/json"
+      parameters:
+      - name: "ref"
+        in: "query"
+        description: "order reference or Id"
+        required: true
+        type: "string"
+      - name: "auth"
+        in: "header"
+        description: "authorization header"
+        required: false
+        type: "string"
+      responses:
+        "200":
+          description: "search results matching criteria"
+          schema:
+            $ref: "#/definitions/countersByOrder"
+        "400":
+          description: "bad input parameter"
+definitions:
+  valuesByUnit:
+    type: "object"
+    properties:
+      id:
+        type: "number"
+        example: 1.10010003E8
+      lte:
+        type: "number"
+        example: "1602287000 or '2020-10-01T00:00:00.000Z'"
+      gte:
+        type: "number"
+        example: "1602287000 or '2020-10-01T00:00:00.000Z'"
+    description: "counters by order object response"
+  countersByOrder:
+    type: "object"
+    properties:
+      ref:
+        type: "string"
+        example: "000000000123"
+      unit:
+        type: "string"
+        example: "110990001"
+      alias:
+        type: "string"
+        example: "Generic produc 200ml"
+      SAPtime_Start:
+        type: "string"
+        example: "21-Sep-2020 19:43:13"
+      status_Start:
+        type: "string"
+        example: "setup"
+      SAPtime_Ended:
+        type: "string"
+        example: "23-Sep-2020 08:12:48"
+      status_Ended:
+        type: "string"
+        example: "ended"
+      CN1_start:
+        type: "integer"
+        example: 20572689
+      CN1_ended:
+        type: "integer"
+        example: 20692667
+      CN2_start:
+        type: "integer"
+        example: 1685913
+      CN2_ended:
+        type: "integer"
+        example: 1700862
+      increm_CN1:
+        type: "integer"
+        example: 119978
+      increm_CN2:
+        type: "integer"
+        example: 14949
+      calc_boxes:
+        type: "integer"
+        example: 4999
+      num_items:
+        type: "integer"
+        example: 4890
+      items_box:
+        type: "integer"
+        example: 24
+      start_idTime:
+        type: "string"
+        example: "21-Sep-2020 19:43:29"
+      ended_idTime:
+        type: "string"
+        example: "23-Sep-2020 08:12:59"
+      start_idTimeUTC:
+        type: "string"
+        example: "2020-09-21T17:43:29.045Z"
+      ended_idTimeUTC:
+        type: "string"
+        example: "2020-09-23T10:03:21.528Z"
+    description: "counters by order object response"

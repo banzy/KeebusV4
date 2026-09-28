@@ -42,7 +42,13 @@ app.use(express.static(path.join(__dirname, 'build')));
 app.use('/kb', express.static(path.join(__dirname, 'statics/kb')));
 app.use('/QRs', express.static(path.join(__dirname, 'statics/QRs')));
 app.use('/apidocs', express.static(path.join(__dirname, 'statics/apidocs')));
-app.use('/webapps', express.static(path.join(__dirname, 'statics/webapps')));
+// OEE lives in statics/webapps (login.html, oeepanel.html). Also mount that
+// folder at /webapps/oee so /webapps/oee/login.html and
+// /webapps/oee/oeepanel.html are served here. Otherwise those paths miss the
+// static files and the SPA fallback below sends them to /login.
+const webappsDir = path.join(__dirname, 'statics/webapps');
+app.use('/webapps/oee', express.static(webappsDir));
+app.use('/webapps', express.static(webappsDir));
 app.use('/homealarm', express.static(path.join(__dirname, 'statics/homealarm')));
 
 // API Routes

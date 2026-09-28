@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Meta, title, CSS, favicons, etc. -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"> -->
+	<link rel="icon" href="favicon.ico" type="image/ico" />
+    <title>Keebus - OEE</title>
+    <!-- Bootstrap -->
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet"> 
+    <!-- NProgress -->
+    <!-- <link href="vendors/nprogress/nprogress.css" rel="stylesheet"> -->
+    <!-- iCheck -->
+    <!-- <link href="vendors/iCheck/skins/flat/green.css" rel="stylesheet"> -->
+    <!-- bootstrap-progressbar -->
+    <!-- <link href="vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet"> -->
+    <!-- JQVMap -->
+    <!-- <link href="vendors/jqvmap/dist/jqvmap.min.css" rel="stylesheet"/> -->
+    <!-- bootstrap-daterangepicker -->
+    <!-- <link href="vendors/bootstrap-daterangepicker/daterangepicker.css" rel="stylesheet"> -->
+    <!-- Custom Theme Style -->
+    <link href="https://fonts.googleapis.com/css?family=Arvo|Fira+Sans" rel="stylesheet">
+    <link href="build/css/custom.css" rel="stylesheet"> 
+    <script>
+      function gup( name, url ) {
+          if (!url) url = location.href;
+          name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+          var regexS = "[\\?&]"+name+"=([^&#]*)";
+          var regex = new RegExp( regexS );
+          var results = regex.exec( url );
+          return results === null ? null : results[1];
+      }
+    function launchIntoFullscreen(element) {
+        if(element.requestFullscreen) {
+          element.requestFullscreen();
+        } else if(element.mozRequestFullScreen) {
+          element.mozRequestFullScreen();
+        } else if(element.webkitRequestFullscreen) {
+          element.webkitRequestFullscreen();
+        } else if(element.msRequestFullscreen) {
+          element.msRequestFullscreen();
+        }
+      }
+      function exitFullscreen() {
+        if(document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if(document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if(document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+      function newDoc(url) {
+           var str = (gup('u')==null) ? "ssl=" + gup('ssl') : "u=" + gup('u');
+           window.location.assign("https://keebus.pro/webapps/oeepanel.html?" + str +"&op="+ gup('op'));
+      }
+      var config = { isSingle: true };
+    </script>
+  </head>
+
+  <body class="nav-md"> 
+    <!-- <p id="demo">0000</p> -->
+    <div class="container body"> 
+      <audio id="sounds">
+        <!-- <source src="build/audio/click.mp3" type="audio/mpeg"> -->
+      </audio>
+      <div class="wrapper"></div>
+      <div class="mod borderBlink">
+        <div class="row">
+          <!-- <div class="col-xs-3 btns"><div id="setup" class="btna pre g4"><h3>cambio formato</h3></div></div>   -->
+          <div class="col-xs-3 btns"><div id="person_descanso" class="btna pre g1"><h3 style="font-size: 18px;"> DESCANSO </h3></div></div>
+          <div class="col-xs-3 btns"><div id="fallo_envtap" class="btna pre g2"><h3>fallo envasd. TAPA</h3></div></div>  
+          <div class="col-xs-3 btns"><div id="fallo_detmet" class="btna pre g2"><h3>fallo detcmet<br/>báscula</h3></div></div>     
+          <div class="col-xs-3 btns"><div id="otros_revpes" class="btna pre g5"><h3>revisión<br/>de pesado</h3></div></div>   
+        </div>
+        <div class="row"> 
+          <!-- <div class="col-xs-3 btns"><div id="cleaning" class="btna pre g4"><h3>limpieza de linea</h3></div></div>   -->
+          <div class="col-xs-3 btns"><div id="person_aseo" class="btna pre g1"><h3 style="font-size: 24px;">&nbsp;&nbsp;ASEO&nbsp;&nbsp;</h3></div></div>  
+          <div class="col-xs-3 btns"><div id="fallo_envmtr" class="btna pre g2"><h3>fallo envasd.<br/>MORTERO</h3></div></div> 
+          <div class="col-xs-3 btns"><div id="fallo_encpal" class="btna pre g2"><h3>fallo encaj.<br/>paletizado</h3></div></div> 
+          <div class="col-xs-3 btns"><div id="otros_general" class="btna pre g5"><h3 style="font-size: 24px;">&nbsp;&nbsp;OTROS&nbsp;&nbsp;</h3></div></div>  
+        </div>          
+        <div class="row">
+          <div class="col-xs-3 btns"><div id="falta_mater" class="btna pre g3"><h3>falta de material</h3></div></div>  
+          <div class="col-xs-3 btns"><div id="fallo_trans" class="btna pre g2"><h3>fallo<br/>transporte</h3></div></div> 
+          <div class="col-xs-3 btns"><div id="fallo_esliva" class="btna pre g2"><h3>fallo<br/>eslivadora</h3></div></div> 
+          <div class="col-xs-3 btns"></div>  
+        </div>
+        <div class="row">
+          <div class="col-xs-3 btns"><div id="falta_prod" class="btna pre g3"><h3>falta de producto</h3></div></div>  
+          <div class="col-xs-3 btns"><div id="fallo_codif" class="btna pre g2"><h3>fallo<br/>codificadora</h3></div></div>   
+          <div class="col-xs-3 btns"><div id="fallo_packf" class="btna pre g2"><h3>fallo<br/>packfeeder</h3></div></div> 
+          <div class="col-xs-3 btns"></div>  
+        </div>
+        <div class="row">
+          <div class="col btns confirm"  style="text-align: right;">
+                <div class="btna" id="confirmar"><h3>CONFIRMAR</h3></div>
+            </div>
+        </div>
+    </div>
+      <!-- <div class="main_container"> -->
+        <div class="container-fluid">
+          <div class="row r1">
+            <div class="col-md-10 col-sm-10 col-xs-12">
+              <div class="header" onclick="newDoc();">
+                
+              </div>
+            </div>
+            <div class="col-md-2 col-sm-2 hidden-xs">
+                <!-- <span id="lasttime" data-toggle="dropdown" aria-expanded="false">--:--:--</span></div> -->
+                <div class="logo"><img onclick="launchIntoFullscreen(document.documentElement)" src="build/images/logochovi.png"></div></div> 
+          </div>
+     
+              <div class="row r2 speeds">
+                  <div class="speedcol col-md-3 col-sm-3 col-xs-12">
+                      <!-- <div class="x_contentdg"> -->
+                        <!-- <h4>OEE</h4> -->
+                        <!-- <canvas id="canvasDoughnut_0" height="148"></canvas> -->
+                        <div class="ooetext">OEE <span>hoy</span></div>
+                        <div id="circle">
+                        </div>
+                        <div onclick="launchIntoFullscreen(document.documentElement)" class="txtDoughnut"><span id="txtdval_0">&nbsp;0</span><span class="mini">%</span></div> 
+                    </div>
+
+                <div class="speedcol col-md-2 col-sm-2 col-xs-3">
+                  <h1 id='speed_1'>--</h1>  
+                  <div class="small">V. instantánea</div>
+                </div>
+                <div class="speedcol col-md-2 col-sm-2 col-xs-3">
+                    <h1 id='speed_2'>--</h1>
+                    <div class="small">V.med marcha</div>
+                </div>
+                <div class="speedcol col-md-2 col-sm-2 col-xs-3">
+                  <h1 id='speed_3'>--</h1>  
+                  <div class="small">V. teórica</div>
+                </div>
+
+                <div class="col-md-3 col-sm-3 col-xs-3">
+
+                    <div class="hidden-xs">
+                      <div class="echart_gauge" >
+                          <div id="echart_gauge" style="height:140px"><img class="loading" src="./build/images/loading.gif"/></div>
+                          <div class="vabs small">V. media absoluta: <span class="medtext"></span></div>
+                      </div>
+                    </div>
+               
+                      <div class="speedcol visible-xs">
+                          <h1 class="medtext speed_4">--</h1>  
+                        <!-- <span class="medtext"></span> -->
+                        <div class="small">V. media abs.</div>
+                      </div>
+                  </div>
+              </div>
+          <div class="pcbar row">
+            <div class="col-sm-2 hidden-xs">
+              <div class="timemachine">
+                  <span class="glyphicon glyphicon-circle-arrow-left back" title="días atrás"></span>
+                  <span class="glyphicon glyphicon-circle-arrow-right forward disabled" title="días adelante"></span>
+              </div>
+            </div>
+            <div class="col-sm-7 col-xs-9">
+                <div class="w_center">
+                  <div class="progressrel" id="oeebarperc"></div>
+                  <div class="hzbar"><h2 class="left">0</h2><h2 class="center"></h2><h2 class="right"></h2></div>
+                </div>
+              </div>
+            <div class="col-sm-3 col-xs-3">
+                <span id='fullpct'>--</span><span id='timetogo'></span>
+            </div>
+
+        </div>
+          <div class="row r3"> 
+            <div class="w_center">
+              <div class="wrap">
+                <div class="blocknumbers"></div>
+                <div class="progress oeebars" id="oeebars_0"></div>
+                <div class="timebar"></div>
+              </div> 
+            </div> 
+          </div> 
+
+          <div class="row r3">
+            <div class="multibars col-md-3 col-sm-9 col-xs-12"> 
+            <!-- <div class="multibars col-md-2 col-sm-2 col-xs-2 hidden-sm hidden-xs"> -->
+                <p>Tiempos en % (desde 6:00h)<br/><br/></p>
+                    <div class="widget_summary w_0">
+                        <div class="w_left w_20f">
+                            <h1 class="workingpctext">0%</h1>  
+                        </div>
+                      <div class="w_center w_80">
+                        <div class="progress">
+                          <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                        </div>
+                      </div>
+                      <div class="clearfix"></div>
+                    </div>
+                    <div class="widget_summary w_1">
+                      <div class="w_left w_20f">
+                          <h1 class="workingpctext">0%</h1> 
+                      </div>
+                    <div class="w_center w_80">
+                      <div class="progress">
+                        <div class="progress-bar bg-idle " role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                      </div>
+                    </div>
+                    <div class="clearfix"></div>
+                  </div>
+                  <div class="widget_summary w_2">
+                    <div class="w_left w_20f">
+                        <h1 class="workingpctext">0%</h1> 
+                    </div>
+                  <div class="w_center w_80">
+                    <div class="progress">
+                      <div class="progress-bar bg-lime" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                  <div class="clearfix"></div>
+                </div>
+                <div class="widget_summary w_3">
+                  <div class="w_left w_20f">
+                      <h1 class="workingpctext">0%</h1> 
+                  </div>
+                <div class="w_center w_80">
+                  <div class="progress">
+                    <div class="progress-bar bg-setup" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                  </div>
+                </div>
+                <div class="clearfix"></div>
+              </div>
+              <div class="widget_summary w_4">
+                <div class="w_left w_20f">
+                    <h1 class="workingpctext">0%</h1> 
+                </div>
+              <div class="w_center w_80">
+                <div class="progress">
+                  <div class="progress-bar bg-dblue" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="clearfix"></div>
+            </div>
+           <!-- <div class="widget_summary w_5">
+              <div class="w_left w_20f">
+                  <h1 class="workingpctext">0%</h1> 
+              </div>
+              <div class="w_center w_80">
+              <div class="progress">
+                <div class="progress-bar bg-scrap" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+              </div>
+            </div>
+            <div class="clearfix"></div> 
+          </div> -->
+            </div>
+            <div class="col-md-9">
+                  <div class="graph col-md-12 col-sm-12 col-xs-12">
+                    <div class="dashboard_graph">
+                        <div id="chart_speed" class="demo-placeholder"></div>
+                    </div>
+                  </div>
+            </div>
+          </div>
+
+          <div class="row r4">
+            <div class="col-md-3 col-sm-3 col-xs-12 historic">
+                <div class="col-xl-1 col-lg-1 col-md-0 col-xs-0"></div>
+                <div class="col-lg-10 col-xl-10 col-sm-12 col-xs-12" style="overflow:hidden;" >
+                   <div class="histwrap">
+                      <div class="todays">desde 6:00h <span id="todayunits"></span>unds</div>
+                     <h4 id="labelbars"></h4>
+                     <span class="sparkline_one" style="height: 160px;">
+                        <img class="loading" src="./build/images/loading.gif"/>
+                    </span>
+                    <h4 id="labelspeed"></h4>
+                  </div> 
+                </div> 
+                <div class="col-xl-1 col-lg-1 col-md-0 col-xs-0"></div>
+            </div> 
+            <div class="col-md-9 col-sm-9 col-xs-12">
+               <div class="row shifts">
+                  <div id="sf0" class="colsh col-md-3 col-sm-3 col-xs-3">
+                        <div class="shiftorder"><span class="title"></span>
+                          <span class="htransp"> (u/m)</span>
+                        </div>
+                        <h1>--</h1>
+                        <div><h4 id="bsf0">--</h4></div> 
+                  </div>
+                  <div id="sf1" class="colsh col-md-3 col-sm-3 col-xs-3 ">
+                      <div class="shiftorder"><span class="title"></span>
+                        <span class="htransp">(u/m)</span></div>
+                      <h1>--</h1>
+                      <div><h4 id="bsf1">--</h4></div>
+                    </div>
+                    <div id="sf2" class="colsh col-md-3 col-sm-3 col-xs-3 snow">
+                        <div class="shiftorder"><span class="title"></span>
+                          <span class="htransp">(u/m)</span></div>
+                        <h1>--</h1>
+                        <div><h4 id="bsf2">--</h4></div>
+                      </div>
+                    <div class="col-md-3 col-sm-3 col-xs-3">
+                      <div id="livestatus"></div>
+                      <div class="energy" id="IL0">-</div>
+                      <div onclick="exitFullscreen()"><h2 id="timenow">--:--</h2></div>
+                    </div>
+               </div>
+            </div>
+          </div>
+        </div>
+        <!-- <footer>
+          <div class="pull-right">
+            <a href="https://keebus.com">&copy; 2018 Keebus</a>
+          </div> 
+          <div class="clearfix"></div>
+        </footer> -->
+        <!-- /footer content -->   
+    </div>
+    <!-- jQuery -->
+    <script src="vendors/jquery/dist/jquery.min.js"></script> 
+    <!-- Bootstrap --> 
+    <script src="vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+    <!-- FastClick -->
+    <!-- <script src="vendors/fastclick/lib/fastclick.js"></script> -->
+    <script src="vendors/Chart.js/dist/Chart.min.js"></script>
+    <script src="vendors/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
+    <!-- <script src="vendors/gauge.js/dist/gauge.min.js"></script> -->
+    <!-- bootstrap-progressbar -->
+    <script src="vendors/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
+    <script src="vendors/jquery-animateNumber/jquery.animateNumber.min.js"></script>
+    <!-- Flot -->
+    <script src="vendors/Flot/jquery.flot.js"></script>
+    <!-- <script src="vendors/Flot/jquery.flot.pie.js"></script> -->
+    <script src="vendors/Flot/jquery.flot.time.js"></script>
+    <!-- <script src="vendors/Flot/jquery.flot.stack.js"></script> -->
+    <script src="vendors/Flot/jquery.flot.resize.js"></script>
+    <!-- Flot plugins -->
+    <!-- <script src="vendors/flot.orderbars/js/jquery.flot.orderBars.js"></script> -->
+    <!-- <script src="vendors/flot-spline/js/jquery.flot.spline.min.js"></script> -->
+    <!-- <script src="vendors/flot.curvedlines/curvedLines.js"></script> -->
+    <!-- DateJS --> 
+    <!-- <script src="vendors/DateJS/build/date.js"></script> -->
+    <script src="vendors/echarts/dist/echarts.min.js"></script>
+    <!-- <script src="build/js/oee.js"></script>  -->
+    <script src="build/js/helpers.js"></script>
+    <!-- <script src="build/js/item.js"></script>   -->
+    <!-- <script src="build/js/oee-min.js"></script>  -->
+    <!-- <script src="build/js/oee.js"></script>  -->
+    <script src="build/js/oee.js"></script> 
+    <!-- //testing with oee2 -->
+
+  </body>
+</html>

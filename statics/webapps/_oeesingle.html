@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Meta, title, CSS, favicons, etc. -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="favicon.ico" type="image/ico" />
+
+    <title>keebus</title>
+
+    <!-- Bootstrap -->
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet"> 
+    <!-- NProgress -->
+    <!-- <link href="vendors/nprogress/nprogress.css" rel="stylesheet"> -->
+    <!-- iCheck -->
+    <!-- <link href="vendors/iCheck/skins/flat/green.css" rel="stylesheet"> -->
+	
+    <!-- bootstrap-progressbar -->
+    <!-- <link href="vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet"> -->
+    <!-- JQVMap -->
+    <!-- <link href="vendors/jqvmap/dist/jqvmap.min.css" rel="stylesheet"/> -->
+    <!-- bootstrap-daterangepicker -->
+    <!-- <link href="vendors/bootstrap-daterangepicker/daterangepicker.css" rel="stylesheet"> -->
+
+    <!-- Custom Theme Style -->
+    <link href="https://fonts.googleapis.com/css?family=Arvo|Fira+Sans" rel="stylesheet">
+    <link href="build/css/custom.min.css" rel="stylesheet">
+    <style>
+        /* @font-face {
+          font-family: "lcd";
+          src: url('build/css/ScreenMatrix.ttf') format("truetype");
+        } */
+        body{
+          /* background-color: white; */
+          overflow-x: hidden;
+        }
+        .donut{ 
+          padding: 20px auto; 
+          text-align: center;
+          margin: 12px 0;
+        }
+        .logo{
+          /* padding: 10px 20px; */
+          float: right;
+        }
+        .nav.navbar-nav.navbar-right{
+          width: 40%;
+        }
+    .x_panel {
+        padding: 6px 0px;
+    }
+    .nav-md .container.body .right_col {
+      margin-left: 0px;
+      width: 99%;
+  }
+    </style>
+    <script>
+    
+    function launchIntoFullscreen(element) {
+        if(element.requestFullscreen) {
+          element.requestFullscreen();
+        } else if(element.mozRequestFullScreen) {
+          element.mozRequestFullScreen();
+        } else if(element.webkitRequestFullscreen) {
+          element.webkitRequestFullscreen();
+        } else if(element.msRequestFullscreen) {
+          element.msRequestFullscreen();
+        }
+      }
+      function exitFullscreen() {
+        if(document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if(document.mozCancelFullScreen) {
+          document.mozCancelFullScreen();
+        } else if(document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    </script>
+  </head>
+
+  <body class="nav-md">
+    <div class="container body">
+      <!-- <div class="main_container"> -->
+        <div class="container-fluid">
+          <div class="row r1">
+            <div class="col-md-11 col-sm-11">
+              <div class="header">
+                
+              </div>
+            </div>
+            <div class="col-md-1 col-sm-1">
+                <!-- <span id="lasttime" data-toggle="dropdown" aria-expanded="false">--:--:--</span></div> -->
+              <div class="logo"><img onclick="launchIntoFullscreen(document.documentElement);" src="build/images/logok.png"></div> 
+              
+            </div>
+          </div>
+
+          <div class="row r2">
+            <div class="col-md-3 col-sm-3">
+             
+              <div class="x_contentdg">
+                <h4>OEE</h4>
+                <canvas id="canvasDoughnut_0" height="170"></canvas>
+                <div class="txtDoughnut"><span id="txtdval_0">&nbsp;0</span><span class="mini">%</span></div> 
+              </div>         
+            </div>
+            
+            <div class="speeds col-md-9 col-sm-9">
+              <div class="row speeds">
+                <div class="speedcol col-md-3 col-sm-3">
+                    <div class="small">V. instantánea</div>
+                    <h1 id='speed_1'>--</h1>
+                </div>
+                <div class="speedcol col-md-3 col-sm-3">
+                    <div class="small">V. media hoy (marcha)</div>
+                    <h1 id='speed_2'>--</h1>
+                </div>
+                <div class="speedcol col-md-3 col-sm-3">
+                    <div class="small">V. teórica</div>
+                    <h1 id='speed_3'>--</h1>
+                </div>
+                <div class="col-md-3">
+                    <div class="echart_gauge" >
+                        <div class="small">V. media absoluta</div>
+                        <div id="echart_gauge" style="height:140px"><img class="loading" src="./build/images/loading.gif"/></div>
+                    </div>
+                </div>
+              </div>
+              <div class="pcbar row">
+                  <div class="col-md-8 col-sm-8 col-xs-8">
+                      <div class="w_center">
+                        <div class="progressrel" id="oeebarperc"></div>
+                        <div class="hzbar"><h2 class="left">0</h2><h2 class="center"></h2><h2 class="right"></h2></div>
+                      </div>
+                    </div>
+                  <div class="col-md-4 col-sm-4 col-xs-4">
+                      <span id='fullpct'>--</span><span id='timetogo'></span>
+                  </div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="row r3">
+            <div class="mutlibars col-md-2 col-sm-2 col-xs-2">
+  
+                    <div class="widget_summary w_0">
+                        <div class="w_left w_20">
+                            <h1 class="workingpctext">0%</h1> 
+                        </div>
+                      <div class="w_center w_80">
+                        <div class="progress">
+                          <div class="progress-bar bg-green" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                        </div>
+                      </div>
+                      <div class="clearfix"></div>
+                    </div>
+                    <div class="widget_summary w_1">
+                      <div class="w_left w_20">
+                          <h1 class="workingpctext">0%</h1> 
+                      </div>
+                    <div class="w_center w_80">
+                      <div class="progress">
+                        <div class="progress-bar bg-idle " role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                      </div>
+                    </div>
+                    <div class="clearfix"></div>
+                  </div>
+                  <div class="widget_summary w_2">
+                    <div class="w_left w_20">
+                        <h1 class="workingpctext">0%</h1> 
+                    </div>
+                  <div class="w_center w_80">
+                    <div class="progress">
+                      <div class="progress-bar bg-lime" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                    </div>
+                  </div>
+                  <div class="clearfix"></div>
+                </div>
+                <div class="widget_summary w_3">
+                  <div class="w_left w_20">
+                      <h1 class="workingpctext">0%</h1> 
+                  </div>
+                <div class="w_center w_80">
+                  <div class="progress">
+                    <div class="progress-bar bg-red" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                  </div>
+                </div>
+                <div class="clearfix"></div>
+              </div>
+              <div class="widget_summary w_4">
+                <div class="w_left w_20">
+                    <h1 class="workingpctext">0%</h1> 
+                </div>
+              <div class="w_center w_80">
+                <div class="progress">
+                  <div class="progress-bar bg-dblue" role="progressbar" aria-valuenow="60" aria-valuemin="0" aria-valuemax="100" style="width: 0%;"></div>
+                </div>
+              </div>
+              <div class="clearfix"></div>
+            </div>
+
+            </div>
+            <div class="col-md-10">
+
+                <div class="row"> 
+                  <div class="w_center w_1440">
+                    <div class="progress" id="oeebars"></div>
+                    <div class="timebar"></div>
+                  </div> 
+                </div>  
+                <div class="row">
+                    <div class="graph col-md-12 col-sm-12 col-xs-12">
+                      <div class="dashboard_graph">
+                          <div id="chart_speed" class="demo-placeholder"></div>
+                      </div>
+                    </div>
+                  </div>
+
+            </div>
+          </div>
+
+          <!-- <svg height="160" viewbox="0 0 160 160">
+              <g class="circle circle-1" transform="rotate(-90, 80, 80)">
+                <circle class="outline" cx="80" cy="80" fill="transparent" r="60" stroke="#eee" stroke-width="30"></circle>
+                <circle cx="80" cy="80" fill="transparent" r="60" stroke="#6495ED" stroke-dasharray="180" 
+                stroke-dashoffset="0" stroke-width="30"></circle>
+              </g>
+          </svg> -->
+
+          <div class="row r4">
+
+            <div class="col-md-3 col-sm-3 historic">
+                <div class="col-md-2"></div>
+                <div class="col-md-8" style="overflow:hidden;" >
+                    <div class="todays">unidades hoy: <span id="todayunits"></span></div>
+                     <h4 id="labelbars"></h4>
+                     <span class="sparkline_one" style="height: 160px;">
+                        <img class="loading" src="./build/images/loading.gif"/>
+                    </span>
+                    <h4 id="labelspeed"></h4>
+                </div>
+                <div class="col-md-2"></div>
+            </div> 
+            <div class="col-md-9 col-sm-9">
+               <div class="row shifts">
+                  <div class="colsh col-md-3 col-sm-3">
+                        <div class="shiftorder">Turno 1</div>
+                        <h1 id="sf0">--</h1>
+                        <div><h4 id="bsf0">--</h4></div> 
+                  </div>
+                  <div class="colsh col-md-3 col-sm-3">
+                      <div class="shiftorder">Turno 2</div>
+                      <h1 id="sf1">--</h1>
+                      <div><h4 id="bsf1">--</h4></div>
+                    </div>
+                    <div class="colsh col-md-3 col-sm-3 snow">
+                        <div class="shiftorder">Turno 3</div>
+                        <h1 id="sf2">--</h1>
+                        <div><h4 id="bsf2">--</h4></div>
+                      </div>
+                    <div class="col-md-3 col-sm-3">
+                      <div id="livestatus"></div>
+                      <div class="energy" id="IL0">-</div>
+                      <div onclick="exitFullscreen()"><h2 id="timenow">--:--</h2></div>
+                    </div>
+               </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- <div class="x_content">
+            <div class="row" style="border-bottom: 1px solid #E0E0E0; padding-bottom: 5px; margin-bottom: 5px;">
+
+              <div class="col-md-5">
+              </div>
+            </div>
+          </div>
+
+          <div class="row tile_count">
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top"><i class="fa fa-flash"></i> Volts (V)</span>
+              <div class="count energy" id="VL0">-</div>
+            
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top"><i class="fa fa-flash"></i> Current (A)</span>
+              <div class="count energy" id="IL0">-</div>
+              <span class="count_bottom"><i class="green">4% </i> From last Week</span>
+            </div>
+          </div>
+    
+          <br/> -->
+
+          <!-- <div class="row">
+            <div class="col-md-6 col-sm-6 col-xs-12">
+              <div class="x_panel">
+                <div class="x_title">
+                  <h2>OEE 1</h2>
+                  <div class="clearfix"></div>
+                </div>
+                <div class="x_content">
+                  <canvas id="canvasDoughnut_1"></canvas>
+                  <div class="txtDoughnut"><span id="txtdval_1">&nbsp;0</span><span class="mini">%</span></div>
+                </div>
+              </div>
+            </div>
+          </div> -->
+
+       <!--   <div class="row">
+              <div class="col-md-12 col-sm-12 col-xs-12">
+                <div class="dashboard_graph">
+                  <div class="row x_title">
+                    <div class="col-md-6">
+                      <h3>SAP </h3>
+                    </div>
+                  </div>
+                  <div>
+                    <div id="chart_plot_02" class="demo-placeholder"></div>
+                  </div>
+                  <div class="clearfix"></div>
+                </div>
+              </div>
+            </div>
+
+           <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+              <div class="dashboard_graph">
+                <div class="row x_title">
+                  <div class="col-md-6">
+                    <h3>Work</h3>
+                  </div>
+                </div>
+                <div>
+                  <div id="chart_plot_03" class="demo-placeholder"></div>
+                </div>
+                <div class="clearfix"></div>
+              </div>
+            </div>
+          </div> 
+
+           <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+              <div class="dashboard_graph">
+                <div class="row x_title">
+                  <div class="col-md-6">
+                    <h3>Work bin</h3>
+                  </div>
+                </div>
+                <div>
+                  <div id="chart_plot_05" class="demo-placeholder"></div>
+                </div>
+                <div class="clearfix"></div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-12 col-sm-12 col-xs-12">
+              <div id="data">
+                data
+              </div>
+            </div>
+          </div> -->
+
+        <!-- /page content -->
+        <!-- footer content -->
+        <!-- <footer>
+          <div class="pull-right">
+            <a href="https://keebus.com">&copy; 2018 Keebus</a>
+          </div>
+          <div class="clearfix"></div>
+        </footer> -->
+        <!-- /footer content -->   
+    </div>
+    <!-- jQuery -->
+    <script src="vendors/jquery/dist/jquery.min.js"></script> 
+    <!-- Bootstrap -->
+    <script src="vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+    <!-- FastClick -->
+    <!-- <script src="vendors/fastclick/lib/fastclick.js"></script> -->
+    <script src="vendors/Chart.js/dist/Chart.min.js"></script>
+    <script src="vendors/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
+    <!-- <script src="vendors/gauge.js/dist/gauge.min.js"></script> -->
+    <!-- bootstrap-progressbar -->
+    <script src="vendors/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
+    <script src="vendors/jquery-animateNumber/jquery.animateNumber.min.js"></script>
+    <!-- Flot -->
+    <script src="vendors/Flot/jquery.flot.js"></script>
+    <!-- <script src="vendors/Flot/jquery.flot.pie.js"></script> -->
+    <script src="vendors/Flot/jquery.flot.time.js"></script>
+    <!-- <script src="vendors/Flot/jquery.flot.stack.js"></script> -->
+    <!-- <script src="vendors/Flot/jquery.flot.resize.js"></script> -->
+    <!-- Flot plugins -->
+    <!-- <script src="vendors/flot.orderbars/js/jquery.flot.orderBars.js"></script> -->
+    <!-- <script src="vendors/flot-spline/js/jquery.flot.spline.min.js"></script> -->
+    <!-- <script src="vendors/flot.curvedlines/curvedLines.js"></script> -->
+    <!-- DateJS -->
+    <!-- <script src="vendors/DateJS/build/date.js"></script> -->
+    <script src="vendors/echarts/dist/echarts.min.js"></script>
+    <!-- <script src="build/js/oee.js"></script>  -->
+    <script src="build/js/oee.min.js"></script>   -->
+	
+  </body>
+</html>

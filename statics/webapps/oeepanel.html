@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Meta, title, CSS, favicons, etc. -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <!-- <meta name="viewport" content="width=device-width, initial-scale=1"> -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+	<link rel="icon" href="favicon.ico" type="image/ico" />
+    <title>Keebus - OEE panel</title>
+    <!-- Bootstrap -->
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet"> 
+    <!-- NProgress -->
+    <!-- <link href="vendors/nprogress/nprogress.css" rel="stylesheet"> -->
+    <!-- iCheck -->
+    <!-- <link href="vendors/iCheck/skins/flat/green.css" rel="stylesheet"> -->
+	
+    <!-- bootstrap-progressbar -->
+    <!-- <link href="vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet"> -->
+    <!-- JQVMap -->
+    <!-- <link href="vendors/jqvmap/dist/jqvmap.min.css" rel="stylesheet"/> -->
+    <!-- bootstrap-daterangepicker -->
+    <!-- <link href="vendors/bootstrap-daterangepicker/daterangepicker.css" rel="stylesheet"> -->
+
+    <!-- Custom Theme Style -->
+    <link href="https://fonts.googleapis.com/css?family=Arvo|Fira+Sans" rel="stylesheet">
+    <link href="build/css/custom.css" rel="stylesheet">
+    <script>
+      function gup( name, url ) {
+          if (!url) url = location.href;
+          name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+          var regexS = "[\\?&]"+name+"=([^&#]*)";
+          var regex = new RegExp( regexS );
+          var results = regex.exec( url );
+          return results === null ? null : results[1];
+      }
+    function launchIntoFullscreen(element) { 
+        if(element.requestFullscreen) {
+          element.requestFullscreen();
+        } else if(element.mozRequestFullScreen) { 
+          element.mozRequestFullScreen();
+        } else if(element.webkitRequestFullscreen) {
+          element.webkitRequestFullscreen();
+        } else if(element.msRequestFullscreen) {
+          element.msRequestFullscreen();
+        }
+      }
+      function exitFullscreen() {
+        if(document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if(document.mozCancelFullScreen) { 
+          document.mozCancelFullScreen();
+        } else if(document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+      function newDoc(url) {
+           var str = (gup('u')==null) ? "ssl=" + gup('ssl') : "u=" + gup('u');
+           const host = 'https://keebus.pro';
+           window.location.assign(host+"/webapps/oeesingle.html?id=" + url +"&" + str + "&op=" + gup('op') );
+      }
+      const config = { isSingle: false };
+    </script>
+  </head>
+  <body class="nav-md">
+    <div class="container body">
+      <!-- <div class="main_container"> -->
+        <div class="container-fluid">
+          <div class="row r1">
+            <div class="col-md-8 col-sm-8 col-xs-12">
+              <div class="header panelfull">
+                <h1>Rendimiento de líneas - OEE</h1>
+              </div>
+            </div>
+            <div class="col-md-2 col-sm-2 hidden-xs">
+                    <h3 id="timenow">--:--</h3>
+            </div>
+            <div class="col-md-2 col-sm-2 hidden-sm-down">
+                <!-- <span id="lasttime" data-toggle="dropdown" aria-expanded="false">--:--:--</span></div> -->
+              <div class="logo"><img onclick="launchIntoFullscreen(document.documentElement);" src="build/images/chovi.gif"></div> 
+            </div>
+          </div>
+          <div class="row rm" id="B12" onclick="newDoc('B12')"> 
+            <div class="col-md-1 col-sm-1 hidden-xs">
+                <div class="line"></div>
+                <div class="panref"></div>
+            </div>
+            <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+              <div class="wrap">
+                <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+                <div class="progress oeebars" id="oeebars_B12"></div>
+                <div class="timebarpanel"></div>
+              </div> 
+            </div> 
+         </div> 
+  
+         <div class="row rm" id="B13" onclick="newDoc('B13')"> 
+          <div class="col-md-1 col-sm-1 hidden-xs">
+              <div class="line"></div>
+              <div class="panref"></div>
+          </div>
+          <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+            <div class="wrap">
+              <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+              <div class="progress oeebars" id="oeebars_B13"></div>
+              <div class="timebarpanel"></div>
+            </div> 
+          </div> 
+       </div> 
+
+           <div class="row rm" id="B21" onclick="newDoc('B21')"> 
+              <div class="col-md-1 col-sm-1 hidden-xs">
+                  <div class="line"></div>
+                  <div class="panref"></div>
+              </div>
+              <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+                <div class="wrap">
+                  <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+                  <div class="progress oeebars" id="oeebars_B21"></div>
+                  <div class="timebarpanel"></div>
+                </div> 
+              </div> 
+           </div> 
+           
+           <div class="row rm" id="B31" onclick="newDoc('B31')"> 
+            <div class="col-md-1 col-sm-1 hidden-xs">
+                <div class="line"></div>
+                <div class="panref"></div>
+            </div>
+            <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+              <div class="wrap">
+                <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+                <div class="progress oeebars" id="oeebars_B31"></div>
+                <div class="timebarpanel"></div>
+              </div> 
+            </div> 
+         </div> 
+
+         <div class="row rm" id="B41" onclick="newDoc('B41')"> 
+          <div class="col-md-1 col-sm-1 hidden-xs">
+              <div class="line"></div>
+              <div class="panref"></div>
+          </div>
+          <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+            <div class="wrap">
+              <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+              <div class="progress oeebars" id="oeebars_B41"></div>
+              <div class="timebarpanel"></div>
+            </div> 
+          </div> 
+       </div> 
+    
+       <div class="row rm" id="B42" onclick="newDoc('B42')"> 
+        <div class="col-md-1 col-sm-1 hidden-xs">
+            <div class="line"></div>
+            <div class="panref"></div>
+        </div>
+        <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+          <div class="wrap">
+            <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+            <div class="progress oeebars" id="oeebars_B42"></div>
+            <div class="timebarpanel"></div>
+          </div> 
+        </div> 
+     </div> 
+
+     <div class="row rm" id="B51" onclick="newDoc('B51')"> 
+      <div class="col-md-1 col-sm-1 hidden-xs">
+          <div class="line"></div>
+          <div class="panref"></div>
+      </div>
+        <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+          <div class="wrap">
+            <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+            <div class="progress oeebars" id="oeebars_B51"></div>
+            <div class="timebarpanel"></div>
+          </div> 
+        </div> 
+    </div>            
+    
+
+    <div class="row rm" id="B56" onclick="newDoc('B56')"> 
+      <div class="col-md-1 col-sm-1 hidden-xs">
+          <div class="line"></div>
+          <div class="panref"></div>
+      </div>
+      <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+        <div class="wrap">
+          <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+          <div class="progress oeebars" id="oeebars_B56"></div>
+          <div class="timebarpanel"></div>
+        </div> 
+      </div> 
+      </div> 
+    
+    <div class="row rm" id="B58" onclick="newDoc('B58')"> 
+      <div class="col-md-1 col-sm-1 hidden-xs">
+          <div class="line"></div>
+          <div class="panref"></div>
+      </div>
+      <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+        <div class="wrap">
+          <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+          <div class="progress oeebars" id="oeebars_B58"></div>
+          <div class="timebarpanel"></div>
+        </div> 
+      </div> 
+    </div> 
+
+    <div class="row rm" id="B59" onclick="newDoc('B59')"> 
+            <div class="col-md-1 col-sm-1 hidden-xs">
+                <div class="line"></div>
+                <div class="panref"></div>
+            </div>
+            <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+              <div class="wrap">
+                <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+                <div class="progress oeebars" id="oeebars_B59"></div>
+                <div class="timebarpanel"></div>
+              </div> 
+            </div> 
+         </div> 
+
+
+  <div class="row rm" id="B83" onclick="newDoc('B83')"> 
+    <div class="col-md-1 col-sm-1 hidden-xs">
+        <div class="line"></div>
+        <div class="panref"></div>
+    </div>
+    <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+      <div class="wrap">
+        <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+        <div class="progress oeebars" id="oeebars_B83"></div>
+        <div class="timebarpanel"></div>
+      </div> 
+    </div> 
+  </div> 
+
+  <div class="row rm" id="B84" onclick="newDoc('B84')"> 
+  <div class="col-md-1 col-sm-1 hidden-xs">
+      <div class="line"></div>
+      <div class="panref"></div>
+  </div>
+  <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+    <div class="wrap">
+      <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+      <div class="progress oeebars" id="oeebars_B84"></div>
+      <div class="timebarpanel"></div>
+    </div> 
+  </div> 
+  </div> 
+  <div class="row rm" id="B85" onclick="newDoc('B85')"> 
+    <div class="col-md-1 col-sm-1 hidden-xs">
+        <div class="line"></div>
+        <div class="panref"></div>
+    </div>
+    <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+      <div class="wrap">
+        <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+        <div class="progress oeebars" id="oeebars_B85"></div>
+        <div class="timebarpanel"></div>
+      </div> 
+    </div> 
+ </div> 
+
+<div class="row rm" id="C11" onclick="newDoc('C11')"> 
+  <div class="col-md-1 col-sm-1 hidden-xs">
+      <div class="line"></div>
+      <div class="panref"></div>
+  </div>
+  <div class="col-md-11 col-sm-11 col-xs-12 w_center">
+    <div class="wrap">
+      <div class="linesinfo visible-xs"><span class="line"></span> <span class="panref"></span></div>
+      <div class="progress oeebars" id="oeebars_C11"></div>
+      <div class="timebarpanel"></div>
+    </div> 
+  </div> 
+</div> 
+
+      </div>
+        </div>
+    </div>
+    <!-- jQuery -->
+    <script src="vendors/jquery/dist/jquery.min.js"></script> 
+    <!-- Bootstrap -->
+    <script src="vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+    
+    <script src="vendors/Chart.js/dist/Chart.min.js"></script>
+    <script src="vendors/jquery-sparkline/dist/jquery.sparkline.min.js"></script>
+    <!-- <script src="vendors/gauge.js/dist/gauge.min.js"></script> -->
+    <!-- bootstrap-progressbar -->
+    <script src="vendors/bootstrap-progressbar/bootstrap-progressbar.min.js"></script>
+    <script src="vendors/jquery-animateNumber/jquery.animateNumber.min.js"></script>
+    <!-- Flot -->
+    <script src="vendors/Flot/jquery.flot.js"></script>
+   
+    <script src="vendors/Flot/jquery.flot.time.js"></script>
+    <script src="vendors/echarts/dist/echarts.min.js"></script>
+    <!-- <script src="build/js/oee.js"></script>  -->
+    <!-- <script src="build/js/_oee-min.js"></script>   -->
+    <script src="build/js/helpers.js"></script>  
+    <!-- <script src="build/js/summary.js"></script>  -->
+    <script src="build/js/settings.js"></script> 
+    <script src="build/js/oeepanel.js"></script>  
+  </body>
+</html>

@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <!-- Meta, title, CSS, favicons, etc. -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	  <link rel="icon" href="favicon.ico" type="image/ico" />
+   <script src="vendors/jquery/dist/jquery.min.js"></script> 
+  <script>
+
+function gup( name, url ) {
+    if (!url) url = location.href;
+    name = name.replace(/[\[]/,"\\\[").replace(/[\]]/,"\\\]");
+    var regexS = "[\\?&]"+name+"=([^&#]*)";
+    var regex = new RegExp( regexS );
+    var results = regex.exec( url );
+    return results === null ? null : results[1];
+}
+
+    // $.ajax({
+    //     url: "/ssl", 
+    //     type: "POST",
+    //     dataType: "json",
+    //    // data: JSON.stringify({ssl:'221b4154295f325bf20aa8f846cff301ea3b79def0f1bbf93e3cc7b725605c7cfd7a2a5d0e0c6b223fc98c96b61d'}),
+    //     data: JSON.stringify({ssl:gup('ssl')}),
+    //     contentType: "application/json",
+    //     success: function(data) {
+    //         console.log('ssl data',data);
+    //         if (!data) window.location.href = "/webapps/login.html"; //else $('.container').show();
+    //     },error: function() {
+    //         console.log('process error');
+    //     }
+    // });
+    $(document).ready(function () {
+        setTimeout(function(){    $('.container').fadeIn(500);
+        }, 500);
+    });
+
+    </script>
+    <title>keebus</title>
+
+    <!-- Bootstrap -->
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="vendors/font-awesome/css/font-awesome.min.css" rel="stylesheet"> 
+    <!-- NProgress -->
+    <!-- <link href="vendors/nprogress/nprogress.css" rel="stylesheet"> -->
+    <!-- iCheck -->
+    <!-- <link href="vendors/iCheck/skins/flat/green.css" rel="stylesheet"> -->
+	
+    <!-- bootstrap-progressbar -->
+    <!-- <link href="vendors/bootstrap-progressbar/css/bootstrap-progressbar-3.3.4.min.css" rel="stylesheet"> -->
+    <!-- JQVMap -->
+    <!-- <link href="vendors/jqvmap/dist/jqvmap.min.css" rel="stylesheet"/> -->
+    <!-- bootstrap-daterangepicker -->
+    <!-- <link href="vendors/bootstrap-daterangepicker/daterangepicker.css" rel="stylesheet"> -->
+
+    <!-- Custom Theme Style -->
+    <link href="buildmotor/css/custom.min.css" rel="stylesheet">
+    <style>
+        /* @font-face {
+          font-family: "lcd";
+          src: url('build/css/ScreenMatrix.ttf') format("truetype");
+        } */
+
+        body{
+          background-color: white;
+          overflow-x: hidden;
+        }
+        .container{
+           display: none;
+        }
+        .donut{ 
+          padding: 20px auto; 
+          text-align: center;
+          margin: 12px 0;
+        }
+        .logo{
+          padding: 10px 20px;
+          float: left;
+          width: 60%;
+        }
+        .nav.navbar-nav.navbar-right{
+          width: 40%;
+        }
+    .x_panel {
+        padding: 6px 0px;
+    }
+    #weather{
+        margin:10px;
+    }
+   .energy {
+      /*letter-spacing: -0.04em;*/
+      font-size: 1em;
+      /* font-family: "lcd","Courier"; */
+      color:#f75175;
+    }
+    .nav-md .container.body .right_col {
+      margin-left: 0px;
+      width: 99%;
+  }
+    </style>
+  </head>
+
+  <body class="nav-md">
+    <div class="container body">
+      <div class="main_container">
+
+        <!-- top navigation -->
+        <div class="top_nav">
+          <div class="nav_menu">
+            <nav>
+              <div class="logo"><img src="buildmotor/images/logokeebus.png"></div> 
+              <ul class="nav navbar-nav navbar-right">
+               
+                <li class="">
+                  <a href="javascript:;" class="user-profile dropdown-toggle" id="lasttime" data-toggle="dropdown" aria-expanded="false">
+                    --:--:--
+                  </a>
+                </li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+        <!-- /top navigation -->
+
+        <!-- page content -->
+        <div class="right_col" role="main">
+          <!-- top tiles -->
+          <div id="res" class="energy">
+          </div>
+
+          <div class="row tile_count">
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top"><i class="fa fa-flash"></i> Current (A)</span>
+              <div class="count energy" id="IL0">-</div>
+              <!-- <span class="count_bottom"><i class="green">4% </i> From last Week</span> -->
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top"><i class="fa fa-flash"></i> Volts (V)</span>
+              <div class="count energy" id="VL0">-</div>
+              <!-- <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>3% </i> From last Week</span> -->
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top"><i class="fa fa-flash"></i> Power (kW)</span>
+              <div class="count green" id="PW0">-</div>
+              <!-- <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span> -->
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+              <span class="count_top" ><i class="fa fa-flash"></i> Pfactor</span>
+              <div class="count green" id="PF0">-</div>
+              <!-- <span class="count_bottom"><i class="red"><i class="fa fa-sort-desc"></i>12% </i> From last Week</span> -->
+            </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+                <span class="count_top"><i class="fa fa-flash"></i> kW/h</span>
+                <div class="count" id="KW0">-</div>
+                <!-- <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span> -->
+              </div>
+              <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+                <span class="count_top" ><i class="fa fa-flash"></i> kVAr/h</span>
+                <div class="count" id="KR0">-</div>
+                <!-- <span class="count_bottom"><i class="red"><i class="fa fa-sort-desc"></i>12% </i> From last Week</span> -->
+             </div>
+            <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+                <span class="count_top"><i class="fa fa-signal"></i> Water level</span>
+                <div class="count" id="level">-</div>
+                <!-- <span class="count_bottom"><i class="green"><i class="fa fa-sort-asc"></i>34% </i> From last Week</span> -->
+              </div>
+              <div class="col-md-2 col-sm-4 col-xs-6 tile_stats_count">
+                <span class="count_top" ><i class="fa fa-signal"></i> Water level (cm)</span>
+                <div class="count" id="AI0">-</div>
+                <!-- <span class="count_bottom"><i class="red"><i class="fa fa-sort-desc"></i>12% </i> From last Week</span> -->
+             </div>
+
+          </div>
+          <!-- /top tiles -->
+          <div class="row">
+              <div class="col-md-6 col-sm-6 col-xs-6">
+                  <div class="x_panel tile">
+                    <div class="x_title">
+                      <h2>Water level</h2>
+                      <div class="clearfix"></div>
+                    </div>
+                    <div class="x_content">
+                      <div class="dashboard-widget-content">
+                        <div class="sidebar-widget">
+                            <!-- <h4>Profile Completion</h4> -->
+                            <canvas width="150" height="100" id="chart_gauge_01" class=""  style="width: 180px; height: 140px;"></canvas>
+                            <div class="goal-wrapper">
+                              <span id="gauge-text" class="gauge-value pull-left">0</span>
+                              <span class="gauge-value pull-left">%</span>
+                              <span id="goal-text" class="goal-value pull-right">100%</span>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <div class="col-md-6 col-sm-6 col-xs-6">
+                  <div class="x_panel tile">
+                    <div class="x_title">
+                      <h2>Current</h2>
+                      <div class="clearfix"></div>
+                    </div>
+                    <div class="x_content">
+                      <div class="dashboard-widget-content">
+                        <div class="sidebar-widget">
+                            <!-- <h4>Profile Completion</h4> -->
+                            <canvas width="150" height="100" id="chart_gauge_05" class=""  style="width: 180px; height: 140px;"></canvas>
+                            <div class="goal-wrapper">
+                              <span id="gauge-text" class="gauge-value pull-left">0</span>
+                              <span class="gauge-value pull-left">%</span>
+                              <span id="goal-text" class="goal-value pull-right">100%</span>
+                            </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              <!-- <div class="col-md-6 col-sm-6 col-xs-6">
+                <div class="x_panel tile overflow_hidden">
+                  <div class="x_title ">
+                    <h2>Power %</h2>
+                    <div class="clearfix"></div>
+                  </div>
+                  <div class="donut">
+                      <canvas class="canvasDoughnut" height="160" width="160" ></canvas>
+                  </div>
+                <br/>
+                </div> 
+              </div> -->
+            
+            <div class="row">
+              <div class="col-md-12 col-sm-12 col-xs-12">
+                <div class="dashboard_graph">
+  
+                  <div class="row x_title">
+                    <div class="col-md-6">
+                      <h3>Motor activity 24h</h3>
+                    </div>
+                    <!-- <div class="col-md-6">
+                      <div id="reportrange" class="pull-right" style="background: #fff; cursor: pointer; padding: 5px 10px; border: 1px solid #ccc">
+                        <i class="glyphicon glyphicon-calendar fa fa-calendar"></i>
+                        <span>December 30, 2014 - January 28, 2015</span> <b class="caret"></b>
+                      </div>
+                    </div> -->
+                  </div>
+                  <div>
+                    <div id="chart_plot_03" class="demo-placeholder"></div>
+                  </div>
+  
+                  <div class="clearfix"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12 col-sm-12 col-xs-12">
+                <div class="dashboard_graph">
+                  <div class="row x_title">
+                    <div class="col-md-6">
+                      <h3>Water level</h3>
+                    </div>
+                  </div>
+                  <div>
+                    <div id="chart_plot_04" class="demo-placeholder"></div>
+                  </div>
+  
+                  <div class="clearfix"></div>
+                </div>
+              </div>
+            </div>
+              <div class="row">
+                <!-- start of weather widget -->
+                
+                  <div class="x_panel">
+                    <div class="x_content" id="weather"> 
+                      <div class="row">
+
+                        <div class="col-sm-12">
+                          <div class="temperature"></span>
+                          </div>
+                        </div>
+                      </div>
+                     
+                      <div class="row">
+                        <div class="col-sm-2">
+                          <div class="weather-icon">
+                            <!-- <canvas height="84" width="84" id="partly-cloudy-day"></canvas> -->
+                          </div>
+                        </div>
+                        <div class="col-sm-8 offset-sm-2">
+                          <div class="weather-text">
+                            <h2>Mareny de Barraquetes, Sueca<br>
+                               <i></i>
+                            </h2>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div class="col-sm-12">
+                        <div class="weather-text pull-right">
+                          <h3 class="degrees"></h3>
+                        </div>
+                      </div>
+
+                      <div class="clearfix"></div>
+                      <div class="row weather-days">
+                        
+                        <div class="clearfix"></div>
+                      </div>
+                    </div>
+                  </div>
+                
+                <!-- end of weather widget -->
+              </div>
+         
+        <!-- /page content -->
+        <!-- footer content -->
+        <footer>
+          <div class="pull-right">
+            <a href="https://keebus.com">&copy; 2018 Keebus</a>
+          </div>
+          <div class="clearfix"></div>
+        </footer>
+        <!-- /footer content -->
+      </div>
+    </div>
+
+    <!-- jQuery -->
+
+    <!-- Bootstrap -->
+    <script src="vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+    <!-- FastClick -->
+    <script src="vendors/fastclick/lib/fastclick.js"></script>
+    <!-- NProgress -->
+    <!-- <script src="vendors/nprogress/nprogress.js"></script> -->
+    <!-- Chart.js -->
+    <script src="vendors/Chart.js/dist/Chart.min.js"></script>
+    <!-- <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/0.6.5/chartjs-plugin-zoom.min.js"></script> -->
+  
+    <!-- gauge.js -->
+    <script src="vendors/gauge.js/dist/gauge.min.js"></script>
+    <!-- bootstrap-progressbar -->
+    <!-- <script src="vendors/bootstrap-progressbar/bootstrap-progressbar.min.js"></script> -->
+    <!-- iCheck -->
+   
+    <!-- Skycons -->
+    <!-- <script src="vendors/skycons/skycons.js"></script> -->
+    <!-- Flot -->
+    <script src="vendors/Flot/jquery.flot.js"></script>
+    <!-- <script src="vendors/Flot/jquery.flot.pie.js"></script> -->
+    <script src="vendors/Flot/jquery.flot.time.js"></script>
+    <script src="vendors/Flot/jquery.flot.stack.js"></script>
+    <script src="vendors/Flot/jquery.flot.resize.js"></script>
+    <!-- Flot plugins -->
+    <script src="vendors/flot.orderbars/js/jquery.flot.orderBars.js"></script>
+    <script src="vendors/flot-spline/js/jquery.flot.spline.min.js"></script>
+    <script src="vendors/flot.curvedlines/curvedLines.js"></script>
+    <!-- DateJS -->
+    <script src="vendors/DateJS/build/date.js"></script>
+    <!-- JQVMap -->
+    <!-- <script src="vendors/jqvmap/dist/jquery.vmap.js"></script>
+    <script src="vendors/jqvmap/dist/maps/jquery.vmap.world.js"></script>
+    <script src="vendors/jqvmap/examples/js/jquery.vmap.sampledata.js"></script> -->
+    <!-- bootstrap-daterangepicker -->
+    <!-- <script src="vendors/moment/min/moment.min.js"></script>
+    <script src="vendors/bootstrap-daterangepicker/daterangepicker.js"></script> -->
+    <!-- Custom Theme Scripts -->
+    <script src="buildmotor/js/motor.js"></script>
+    <!-- <script src="buildmotor/js/motor.min.js"></script> -->
+
+  </body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+	<link rel="icon" href="favicon.ico" type="image/ico" />
+
+    <title>keebus</title>
+
+    <link href="vendors/bootstrap/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="login.css" rel="stylesheet">
+    <script src="vendors/jquery/dist/jquery.min.js"></script> 
+    <script src="vendors/bootstrap/dist/js/bootstrap.min.js"></script>
+
+        <div class="container">
+        
+        <div class="row" id="pwd-container">
+            <div class="col-md-4"></div>
+            
+            <div class="col-md-4">
+            <section class="login-form">
+                <form method="post" action="#" class="login-form" role="login">
+                <img src="build/images/logokeebus.png" class="img-responsive" alt="" />
+                <input type="name" id="name" name="name" placeholder="Name" required class="form-control input-lg" value="" />
+                
+                <input type="password" class="form-control input-lg" id="password" placeholder="Password" required="" />
+                
+                <div class="pwstrength_viewport_progress"></div>
+                
+                <button type="button" id="logincheck" name="go" class="btn btn-lg btn-kb btn-block">Sign in</button>
+              
+                <!-- <div><a href="#">Create account</a> or <a href="#">reset password</a></div> -->
+                
+                </form>
+                
+                <div class="form-links">
+                <a href="http://www.keebus.com">www.keebus.com</a>
+                </div>
+            </section>  
+            </div>
+            
+            <div class="col-md-4"></div>
+
+        </div>
+        </div>
+<script src="login.js"></script>
+</body>
+</html>

@@ -468,17 +468,35 @@ router.all('/api/live', async (req, res) => {
 });
 
 // ALL /apigraph
+// e.g. https://keebus.pro/apigraph?line=B56&b=632151c0&a=6322a340
+// or POST {"line":"B59","a":"6aba64d0","b":"6ab9d830","limit":3000,"seconds":true}
 router.all('/apigraph', async (req, res) => {
-  const q = req.query;
-  if (q.idDevice) {
-    try {
-      const records = await dbService.getRecordsParams(q);
-      return res.status(200).send(records);
-    } catch (err) {
-      return res.status(200).send({ avg: 0, dataset: [] });
+  const q =
+    req.body && (req.body.line !== undefined || req.body.idDevice !== undefined)
+      ? req.body
+      : req.query;
+
+  // a/b may be sent as 8-char epoch hex; widen them to full ObjectIds.
+  if (q.a && q.a.length < 9) q.a = q.a + '0000000000000000';
+  if (q.b && q.b.length < 9) q.b = q.b + '0000000000000000';
+
+  const line = String(q.line || '').toUpperCase();
+  if (q.line && unitsLines[line]) {
+    q.idDevice = unitsLines[line].unit;
+    q.param = unitsLines[line].cnt || 'CN1';
+  }
+
+  if (q.idDevice === undefined || q.param === undefined) {
+    return res.status(200).send({ avg: 0, dataset: [] });
+  }
+
+  const records = await dbService.getRecordsParams(q);
+  if (q.seconds && records && Array.isArray(records.dataset)) {
+    for (let i = 0; i < records.dataset.length; i++) {
+      records.dataset[i][0] = records.dataset[i][0] / 1000;
     }
   }
-  return res.status(200).send({ avg: 0, dataset: [] });
+  return res.status(200).send(records);
 });
 
 // POST /getparamsrecs

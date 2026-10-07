@@ -11,7 +11,10 @@ const config = require('./src/config/env');
 const { initDatabase, closeDatabase } = require('./src/config/database');
 const { ensureIndexes: ensureKvIndexes } = require('./src/config/kvStore');
 const { ipFilter } = require('./src/middleware/ipFilter');
-const { notFoundHandler, globalErrorHandler } = require('./src/middleware/errorHandler');
+const {
+  notFoundHandler,
+  globalErrorHandler,
+} = require('./src/middleware/errorHandler');
 const { initSockets } = require('./src/sockets');
 const telegramService = require('./src/services/telegramService');
 const atomicTimeService = require('./src/services/atomicTimeService');
@@ -30,9 +33,11 @@ app.use(cors());
 app.use(compression());
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(morgan('dev', {
-  skip: (req) => req.path.startsWith('/assets/'),
-}));
+app.use(
+  morgan('dev', {
+    skip: (req) => req.path.startsWith('/assets/'),
+  }),
+);
 
 // Extra diagnostics next to morgan for order lookups. Must not mutate the
 // payload — Stops.js walks the full array from /api/readOrders.
@@ -41,10 +46,10 @@ app.use((req, res, next) => {
     const url = req.originalUrl || req.url || '';
     if (!url.includes('/api/readOrders')) return next();
 
-    console.log(chalk.cyan('[readOrders] incoming'), req.method, url, {
-      query: req.query,
-      ip: req.ip,
-    });
+    // console.log(chalk.cyan('[readOrders] incoming'), req.method, url, {
+    //   query: req.query,
+    //   ip: req.ip,
+    // });
 
     let captured;
     const origSend = res.send.bind(res);
@@ -57,7 +62,8 @@ app.use((req, res, next) => {
       try {
         let count = null;
         let first = null;
-        const parsed = typeof captured === 'string' ? JSON.parse(captured) : captured;
+        const parsed =
+          typeof captured === 'string' ? JSON.parse(captured) : captured;
         if (Array.isArray(parsed)) {
           count = parsed.length;
           const row = parsed[0];
@@ -71,11 +77,11 @@ app.use((req, res, next) => {
             };
           }
         }
-        console.log(chalk.cyan('[readOrders] done'), {
-          status: res.statusCode,
-          count,
-          first,
-        });
+        // console.log(chalk.cyan('[readOrders] done'), {
+        //   status: res.statusCode,
+        //   count,
+        //   first,
+        // });
       } catch (err) {
         console.log(chalk.cyan('[readOrders] done'), {
           status: res.statusCode,
@@ -104,7 +110,10 @@ app.use('/apidocs', express.static(path.join(__dirname, 'statics/apidocs')));
 const webappsDir = path.join(__dirname, 'statics/webapps');
 app.use('/webapps/oee', express.static(webappsDir));
 app.use('/webapps', express.static(webappsDir));
-app.use('/homealarm', express.static(path.join(__dirname, 'statics/homealarm')));
+app.use(
+  '/homealarm',
+  express.static(path.join(__dirname, 'statics/homealarm')),
+);
 
 // API Routes
 app.use(routes);
@@ -142,7 +151,9 @@ async function startServer() {
     };
     const onListening = () => {
       server.off('error', onError);
-      console.log(chalk.green(`>>> Keebus Modern Server listening on port ${port} <<<`));
+      console.log(
+        chalk.green(`>>> Keebus Modern Server listening on port ${port} <<<`),
+      );
       resolve();
     };
 
@@ -173,7 +184,9 @@ async function startServer() {
 
   // Graceful Shutdown
   const shutdown = async (signal) => {
-    console.log(chalk.yellow(`\nReceived ${signal}. Shutting down gracefully...`));
+    console.log(
+      chalk.yellow(`\nReceived ${signal}. Shutting down gracefully...`),
+    );
     server.close(() => {
       console.log('HTTP server closed.');
     });

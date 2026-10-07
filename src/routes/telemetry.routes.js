@@ -370,7 +370,7 @@ router.all('/api/readcounters', async (req, res) => {
 // GET /api/readOrders
 router.get('/api/readOrders', async (req, res) => {
   const q = req.body.unit || req.body.line ? req.body : req.query;
-  const limit = parseInt(q.limit, 10) || 512;
+  const limit = parseInt(q.limit, 10) || parseInt(process.env.LIMIT_ORDERS, 10) || 512;
   const line = (q.line || '').toUpperCase();
 
   if (q.line && unitsLines[line]) q.unit = unitsLines[line].unit;
@@ -379,7 +379,7 @@ router.get('/api/readOrders', async (req, res) => {
   const company = q.unit.substring(2, 5);
   const collection = 'orders_' + company;
   const projection = { field: 0, company: 0, TP1: 0, TP2: 0, TP3: 0 };
-  const query = { line: q.line };
+  const query = { line: line || q.line };
 
   if (q.gte && q.gte > 15e8) {
     query._id = { $gte: safeObjectId(objectIdFromEpoch(q.gte)) };

@@ -154,7 +154,7 @@ router.post('/api/_ordersLine', (req, res) => {
   return res.status(200).send(resp);
 });
 
-// POST /api/ordersLine
+// POST /api/ordersLine  (Chovi SAP — persists into orders_010)
 router.post('/api/ordersLine', async (req, res) => {
   const ts = Math.floor(Date.now() / 1000);
   const q = req.body;
@@ -169,6 +169,7 @@ router.post('/api/ordersLine', async (req, res) => {
 
   const lineUpper = (q.line || '').toUpperCase();
   if (q.line && req.headers.token === config.security.tokenChovi && unitsLines[lineUpper]) {
+    const wcnt = unitsLines[lineUpper].cnt;
     q.unit = unitsLines[lineUpper].unit;
     q.company = q.unit.substring(2, 5);
     const collection = 'kvalues_' + q.company;
@@ -197,7 +198,53 @@ router.post('/api/ordersLine', async (req, res) => {
     );
     const rsstart = recordsStart[0];
 
-    return res.status(200).json({ rs, rsstart, line: q.line });
+    const wanted = ['CN1', 'CN2', 'CN3', 'KW0'];
+    const readsEnd = {};
+    (rs && Array.isArray(rs.reads) ? rs.reads : []).forEach((item) => {
+      if (wanted.includes(item.k)) readsEnd[item.k] = item.v;
+    });
+    const readsStart = {};
+    (rsstart && Array.isArray(rsstart.reads) ? rsstart.reads : []).forEach((item) => {
+      if (wanted.includes(item.k)) readsStart[item.k] = item.v;
+    });
+
+    const response = { line: q.line, unit: q.unit };
+    response.ref = q.ref !== undefined ? q.ref : '0';
+    response.status = q.status;
+    if (q.aliasref !== undefined) response.aliasref = q.aliasref;
+
+    if (rs && rs.reads) {
+      response.tstart = new Date(q.time_start * 1000).toISOString();
+
+      q.tops_2 = q.tops_2 && parseInt(q.tops_2, 10);
+      q.items_box = parseInt(q.items_box, 10);
+      q.num_items = parseInt(q.num_items, 10);
+
+      const now = new Date();
+      q.idTime = response.tmsNow = now.toISOString();
+      q.tmsNow = Date.now();
+
+      response.TMR = parseInt((q.tmsNow - q.time_start * 1000) / 1000, 10);
+      response.RCN = q.RCN = (readsEnd[wcnt] || 0) - (readsStart[wcnt] || 0);
+      const minutes = parseInt(response.TMR / 60, 10) || 1;
+      response.TP = Math.round((100 * response.RCN) / minutes) / 100;
+
+      const db = dbService.getDb();
+      if (db) {
+        db.collection('orders_' + q.company)
+          .insertOne(q)
+          .then((result) => {
+            console.log(chalk.yellow(`::: ${q.line} ${q.unit} ${result.insertedId}`));
+            intelligenceService.processIntelligenceRecord('processSapOrder', q);
+          })
+          .catch((err) => console.error('insert orderLine error:', err.message));
+      }
+
+      return res.status(200).send(response);
+    }
+
+    error.desc = 'unknown line';
+    return res.status(200).send(error);
   }
 
   return res.status(200).send(error);

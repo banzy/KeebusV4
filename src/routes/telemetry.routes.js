@@ -379,15 +379,15 @@ router.get('/api/readOrders', async (req, res) => {
   const company = q.unit.substring(2, 5);
   const collection = 'orders_' + company;
   const projection = { field: 0, company: 0, TP1: 0, TP2: 0, TP3: 0 };
-  const query = { line: line || q.line };
+  // Keep exact `line` match first (Stops + original API). Case variants are extra.
+  const query = { line: q.line || line };
 
-  if (q.gte && q.gte > 15e8) {
-    query._id = { $gte: safeObjectId(objectIdFromEpoch(q.gte)) };
-    if (q.lte !== undefined && q.lte > q.gte) {
-      query._id = {
-        $gte: safeObjectId(objectIdFromEpoch(q.gte)),
-        $lte: safeObjectId(objectIdFromEpoch(q.lte)),
-      };
+  const hasLte = q.lte !== undefined && Number(q.lte) !== 0 && Number(q.lte) > Number(q.gte || 0);
+
+  if (q.gte && Number(q.gte) > 15e8) {
+    query._id = { $gte: objectIdFromEpoch(q.gte) };
+    if (hasLte) {
+      query._id.$lte = objectIdFromEpoch(q.lte);
     }
   }
 
@@ -397,7 +397,24 @@ router.get('/api/readOrders', async (req, res) => {
     if (latest[0] && latest[0].ref) query.ref = latest[0].ref;
   }
 
-  const rs = await dbService.getRecordsMapProm(collection, query, projection, limit, -1);
+  console.log(chalk.blue('::: read order API, collection:' + collection), {
+    line: query.line,
+    hasLte,
+    ref: q.ref || null,
+    limit,
+  });
+
+  let rs = await dbService.getRecordsMapProm(collection, query, projection, limit, -1);
+
+  // OEE panel only (gte, no lte): if today's _id window is empty, show the
+  // last order for the line. Never do this for Stops (gte+lte+ref=all) —
+  // that page walks the full array and crashes on a unbounded dump.
+  if ((!rs || rs.length === 0) && q.line && !hasLte) {
+    const fallback = { line: q.line || line };
+    if (q.ref && q.ref !== 'all' && q.ref !== 'latest') fallback.ref = q.ref;
+    rs = await dbService.getRecordsMapProm(collection, fallback, projection, Math.min(limit, 32), -1);
+  }
+
   const dstVal = atomicTimeService.getDST() ? 1 : 0;
   for (let i = 0; i < rs.length; i++) {
     rs[i].localTime = formatEpochToTime(getUnixTimeObjectId(rs[i]._id) * 1000);

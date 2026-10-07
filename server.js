@@ -34,6 +34,61 @@ app.use(morgan('dev', {
   skip: (req) => req.path.startsWith('/assets/'),
 }));
 
+// Extra diagnostics next to morgan for order lookups. Must not mutate the
+// payload — Stops.js walks the full array from /api/readOrders.
+app.use((req, res, next) => {
+  try {
+    const url = req.originalUrl || req.url || '';
+    if (!url.includes('/api/readOrders')) return next();
+
+    console.log(chalk.cyan('[readOrders] incoming'), req.method, url, {
+      query: req.query,
+      ip: req.ip,
+    });
+
+    let captured;
+    const origSend = res.send.bind(res);
+    res.send = function sendWithLog(body) {
+      captured = body;
+      return origSend(body);
+    };
+
+    res.on('finish', () => {
+      try {
+        let count = null;
+        let first = null;
+        const parsed = typeof captured === 'string' ? JSON.parse(captured) : captured;
+        if (Array.isArray(parsed)) {
+          count = parsed.length;
+          const row = parsed[0];
+          if (row && typeof row === 'object') {
+            first = {
+              line: row.line,
+              unit: row.unit,
+              ref: row.ref,
+              aliasref: row.aliasref,
+              status: row.status,
+            };
+          }
+        }
+        console.log(chalk.cyan('[readOrders] done'), {
+          status: res.statusCode,
+          count,
+          first,
+        });
+      } catch (err) {
+        console.log(chalk.cyan('[readOrders] done'), {
+          status: res.statusCode,
+          logError: err.message,
+        });
+      }
+    });
+  } catch (err) {
+    console.log(chalk.red('[readOrders] log middleware error:'), err.message);
+  }
+  return next();
+});
+
 // IP Filter
 app.use(ipFilter);
 

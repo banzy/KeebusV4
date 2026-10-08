@@ -2,14 +2,14 @@
 
 const { DERIVED_COLLECTIONS } = require('../collections');
 
-async function findPreviousRawReading(db, collectionName, deviceId, timestamp) {
+async function findPreviousRawReading(db, collectionName, deviceId, reading, timestamp) {
+  const query = reading && reading._id
+    ? { idDevice: deviceId, _id: { $lt: reading._id } }
+    : { idDevice: deviceId, idTime: { $lt: timestamp } };
   return db.collection(collectionName).findOne(
+    query,
     {
-      idDevice: deviceId,
-      idTime: { $lt: timestamp }
-    },
-    {
-      sort: { idTime: -1, _id: -1 }
+      sort: reading && reading._id ? { _id: -1 } : { idTime: -1, _id: -1 }
     }
   );
 }

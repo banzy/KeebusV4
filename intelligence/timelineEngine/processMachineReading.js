@@ -39,21 +39,19 @@ function getNow(nowOption) {
   return Number.isFinite(now.getTime()) ? now : new Date();
 }
 
-function getMetadata(rawReading, deviceId, options) {
+function getMetadata(deviceId, options) {
   const requested = {
     deviceId,
     line: options.line,
     counterKey: options.counterKey
   };
 
-  if (options.line || options.counterKey) return options.metadataResolver(requested);
+  if (options.line || options.counterKey) {
+    const metadata = options.metadataResolver(requested);
+    return metadata ? [metadata] : [];
+  }
 
-  return DEVICE_METADATA.find((metadata) => (
-    metadata.deviceId === deviceId &&
-    metadata.enabled &&
-    Array.isArray(rawReading.reads) &&
-    rawReading.reads.some((read) => read && read.k === metadata.counterKey)
-  )) || findDeviceMetadata({ deviceId });
+  return DEVICE_METADATA.filter((metadata) => metadata.deviceId === deviceId);
 }
 
 async function processMachineReading(rawReading, options = {}) {
@@ -68,72 +66,81 @@ async function processMachineReading(rawReading, options = {}) {
   if (!deviceId) return { status: 'skipped', qualityFlags: ['UNKNOWN_DEVICE'] };
 
   const metadataResolver = options.metadataResolver || findDeviceMetadata;
-  const metadata = getMetadata(rawReading, deviceId, {
+  const mappings = getMetadata(deviceId, {
     ...options,
     metadataResolver
   });
-  if (!metadata) return { status: 'skipped', qualityFlags: ['UNKNOWN_DEVICE'] };
-  if (!metadata.enabled) return { status: 'skipped', qualityFlags: ['DISABLED_DEVICE'] };
+  if (!mappings.length) return { status: 'skipped', qualityFlags: ['UNKNOWN_DEVICE'] };
+  const enabledMappings = mappings.filter((metadata) => metadata.enabled);
+  if (!enabledMappings.length) return { status: 'skipped', qualityFlags: ['DISABLED_DEVICE'] };
 
   const timestamp = getTimestamp(rawReading);
   if (!timestamp) return { status: 'skipped', qualityFlags: ['INVALID_TIMESTAMP'] };
 
   const rawCollectionName = options.rawCollectionName || getRawCollectionName(deviceId);
-  const previousReading = await findPreviousRawReading(options.db, rawCollectionName, deviceId, timestamp);
+  const previousReading = Object.prototype.hasOwnProperty.call(options, 'previousReading')
+    ? options.previousReading
+    : await findPreviousRawReading(options.db, rawCollectionName, deviceId, rawReading, timestamp);
   const currentForCalculation = { ...rawReading, idTime: timestamp };
   const previousForCalculation = previousReading
     ? { ...previousReading, idTime: getTimestamp(previousReading) || previousReading.idTime }
     : null;
-  const speed = calculateSpeedFromReadings({
-    previousReading: previousForCalculation,
-    currentReading: currentForCalculation,
-    counterKey: metadata.counterKey,
-    unitMultiplier: options.unitMultiplier
-  });
-  const activeRun = await findActiveProductionRun(options.db, metadata.line, timestamp);
   const now = getNow(options.now);
-  const metric = {
-    deviceId,
-    line: metadata.line,
-    station: metadata.station,
-    timestamp,
-    counterKey: metadata.counterKey,
-    counterValue: speed.counterValue,
-    counterDelta: speed.counterDelta,
-    secondsDelta: speed.secondsDelta,
-    speedPerMinute: speed.speedPerMinute,
-    running: speed.running,
-    state: speed.speedPerMinute === null ? 'UNKNOWN' : speed.running ? 'RUNNING' : 'STOPPED',
-    runId: activeRun ? activeRun.runId : null,
-    productId: activeRun ? activeRun.productId || null : null,
-    sourceRawId: rawReading._id || null,
-    qualityFlags: [...new Set(speed.qualityFlags)],
-    updatedAt: now
-  };
+  const results = [];
+  for (const metadata of enabledMappings) {
+    const speed = calculateSpeedFromReadings({
+      previousReading: previousForCalculation,
+      currentReading: currentForCalculation,
+      counterKey: metadata.counterKey,
+      unitMultiplier: options.unitMultiplier
+    });
+    const activeRun = await findActiveProductionRun(options.db, metadata.line, timestamp);
+    const metric = {
+      deviceId,
+      line: metadata.line,
+      station: metadata.station,
+      timestamp,
+      counterKey: metadata.counterKey,
+      counterValue: speed.counterValue,
+      counterDelta: speed.counterDelta,
+      secondsDelta: speed.secondsDelta,
+      speedPerMinute: speed.speedPerMinute,
+      running: speed.running,
+      state: speed.speedPerMinute === null ? 'UNKNOWN' : speed.running ? 'RUNNING' : 'STOPPED',
+      runId: activeRun ? activeRun.runId : null,
+      productId: activeRun ? activeRun.productId || null : null,
+      sourceRawId: rawReading._id || null,
+      qualityFlags: [...new Set(speed.qualityFlags)],
+      updatedAt: now
+    };
 
-  await options.db.collection(DERIVED_COLLECTIONS.MACHINE_METRICS).updateOne(
-    { deviceId, timestamp },
-    {
-      $set: metric,
-      $setOnInsert: { createdAt: now }
-    },
-    { upsert: true }
-  );
+    await options.db.collection(DERIVED_COLLECTIONS.MACHINE_METRICS).updateOne(
+      { deviceId, line: metadata.line, timestamp },
+      {
+        $set: metric,
+        $setOnInsert: { createdAt: now }
+      },
+      { upsert: true }
+    );
 
-  const window = await updateProductionWindow(options.db, metric, {
-    now,
-    windowSizeSec: options.windowSizeSec,
-    expectedSampleIntervalSec: options.expectedSampleIntervalSec
-  });
-  if (activeRun) {
-    await updateProductionRun(options.db, activeRun, { now });
+    const window = await updateProductionWindow(options.db, metric, {
+      now,
+      windowSizeSec: options.windowSizeSec,
+      expectedSampleIntervalSec: options.expectedSampleIntervalSec
+    });
+    if (activeRun && options.updateRunMetrics !== false) {
+      await updateProductionRun(options.db, activeRun, { now });
+    }
+    results.push({ metric, window, runId: activeRun ? activeRun.runId : null });
   }
 
   return {
     status: 'processed',
-    metric,
-    window,
-    runId: activeRun ? activeRun.runId : null
+    metric: results[0].metric,
+    window: results[0].window,
+    runId: results[0].runId,
+    metrics: results.map((result) => result.metric),
+    windows: results.map((result) => result.window)
   };
 }
 

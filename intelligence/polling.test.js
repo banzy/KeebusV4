@@ -17,16 +17,17 @@ assert.deepStrictEqual(getPollingConfig({}), {
 });
 assert.strictEqual(getPollingConfig({ INTELLIGENCE_ENGINE_ENABLED: 'true' }).enabled, true);
 assert.strictEqual(
-  buildRawQuery('110100003', null).idDevice,
-  '110100003'
+  buildRawQuery('110100003', null),
+  null
 );
 
-const firstTimestamp = new Date('2026-01-01T00:00:00.000Z');
 const checkpointQuery = buildRawQuery('110100003', {
-  lastProcessedTimestamp: firstTimestamp,
   lastProcessedObjectId: 'raw-1'
 });
-assert.strictEqual(checkpointQuery.$or.length, 2);
+assert.deepStrictEqual(checkpointQuery, {
+  idDevice: '110100003',
+  _id: { $gt: 'raw-1' }
+});
 
 async function runChecks() {
   const records = [{
@@ -41,7 +42,7 @@ async function runChecks() {
     collection(name) {
       if (name === 'intelligence_checkpoints') {
         return {
-          findOne: async () => null,
+          findOne: async () => ({ lastProcessedObjectId: 'raw-0' }),
           updateOne: async (filter, update) => checkpoints.push({ filter, update })
         };
       }
@@ -66,6 +67,31 @@ async function runChecks() {
   assert.strictEqual(calls.length, 1);
   assert.strictEqual(checkpoints.length, 1);
   assert.strictEqual(checkpoints[0].filter.source, CHECKPOINT_SOURCE);
+
+  const seeded = [];
+  const seedDb = {
+    collection(name) {
+      if (name === 'intelligence_checkpoints') {
+        return {
+          findOne: async () => null,
+          updateOne: async (filter, update) => seeded.push({ filter, update })
+        };
+      }
+      return {
+        findOne: async () => ({
+          _id: 'raw-latest',
+          idTime: new Date('2026-01-01T00:01:00.000Z')
+        })
+      };
+    }
+  };
+  const seedStats = await pollOnce({
+    db: seedDb,
+    deviceIds: ['110100003'],
+    processReading: async () => { throw new Error('Seed must not process history'); }
+  });
+  assert.deepStrictEqual(seedStats, { read: 0, processed: 0, skipped: 0 });
+  assert.strictEqual(seeded[0].update.$set.lastProcessedObjectId, 'raw-latest');
 
   let intervalCalls = 0;
   const timer = startIntelligencePolling({

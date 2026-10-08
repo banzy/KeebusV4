@@ -16,6 +16,9 @@ async function updateProductionRun(db, run, { now = new Date() } = {}) {
     .map((metric) => new Date(metric.timestamp).getTime())
     .filter(Number.isFinite);
   const speeds = metrics.map((metric) => metric.speedPerMinute).filter(finite);
+  const earliest = timestamps.reduce((min, value) => Math.min(min, value), Infinity);
+  const latest = timestamps.reduce((max, value) => Math.max(max, value), -Infinity);
+  const maxSpeed = speeds.reduce((max, value) => Math.max(max, value), -Infinity);
   const runningSeconds = metrics.reduce(
     (sum, metric) => sum + (metric.running && finite(metric.secondsDelta) ? metric.secondsDelta : 0),
     0
@@ -27,11 +30,11 @@ async function updateProductionRun(db, run, { now = new Date() } = {}) {
     0
   );
   const metricsUpdate = {
-    elapsedMinutes: timestamps.length ? (Math.max(...timestamps) - Math.min(...timestamps)) / 60000 : 0,
+    elapsedMinutes: timestamps.length ? (latest - earliest) / 60000 : 0,
     runningMinutes: runningSeconds / 60,
-    stoppedMinutes: stoppedSeconds / 60,
+    telemetryStoppedMinutes: stoppedSeconds / 60,
     avgSpeed: speeds.length ? speeds.reduce((sum, speed) => sum + speed, 0) / speeds.length : null,
-    maxSpeed: speeds.length ? Math.max(...speeds) : null,
+    maxSpeed: speeds.length ? maxSpeed : null,
     productionCount: metrics.reduce(
       (sum, metric) => sum + (finite(metric.counterDelta) ? metric.counterDelta : 0),
       0
@@ -44,7 +47,7 @@ async function updateProductionRun(db, run, { now = new Date() } = {}) {
       $set: {
         'metrics.elapsedMinutes': metricsUpdate.elapsedMinutes,
         'metrics.runningMinutes': metricsUpdate.runningMinutes,
-        'metrics.stoppedMinutes': metricsUpdate.stoppedMinutes,
+        'metrics.telemetryStoppedMinutes': metricsUpdate.telemetryStoppedMinutes,
         'metrics.avgSpeed': metricsUpdate.avgSpeed,
         'metrics.maxSpeed': metricsUpdate.maxSpeed,
         'metrics.productionCount': metricsUpdate.productionCount,

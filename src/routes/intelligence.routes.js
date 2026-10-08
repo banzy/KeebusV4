@@ -29,6 +29,7 @@ router.get('/api/intelligence/status', (req, res) => {
     pollIntervalMs: pollingConfig.pollIntervalMs,
     connected: Boolean(isConnected() && getDb()),
     pollerActive: Boolean(poller),
+    schemaReady: intelligenceService.isSchemaReady(),
   });
 });
 

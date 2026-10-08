@@ -38,8 +38,8 @@ const reset = calculateSpeedFromReadings({
   currentReading: reading('2026-01-01T00:00:20.000Z', 20),
   counterKey: 'CNT'
 });
-assert.strictEqual(reset.counterDelta, 0);
-assert.strictEqual(reset.speedPerMinute, 0);
+assert.strictEqual(reset.counterDelta, null);
+assert.strictEqual(reset.speedPerMinute, null);
 assert.strictEqual(reset.running, false);
 assert.deepStrictEqual(reset.qualityFlags, ['NEGATIVE_DELTA', 'COUNTER_RESET']);
 
@@ -57,6 +57,23 @@ const gap = calculateSpeedFromReadings({
   counterKey: 'CNT'
 });
 assert.ok(gap.qualityFlags.includes('DATA_GAP'));
+assert.strictEqual(gap.counterDelta, null);
+assert.strictEqual(gap.speedPerMinute, null);
+
+const missingCounter = calculateSpeedFromReadings({
+  previousReading: reading('2026-01-01T00:00:00.000Z', 100),
+  currentReading: reading('2026-01-01T00:00:20.000Z', null),
+  counterKey: 'CNT'
+});
+assert.strictEqual(missingCounter.counterValue, null);
+assert.ok(missingCounter.qualityFlags.includes('INVALID_COUNTER'));
+
+const blankCounter = calculateSpeedFromReadings({
+  previousReading: reading('2026-01-01T00:00:00.000Z', 100),
+  currentReading: reading('2026-01-01T00:00:20.000Z', '  '),
+  counterKey: 'CNT'
+});
+assert.strictEqual(blankCounter.counterValue, null);
 
 const invalid = calculateSpeedFromReadings({
   previousReading: reading('not-a-date', 100),

@@ -5,6 +5,7 @@ const { getDb } = require('../config/database');
 let intelligenceModules = null;
 let intelligencePoller = null;
 let intelligencePollingStarting = false;
+let intelligenceSchemaReady = false;
 
 function loadIntelligenceModules() {
   if (!intelligenceModules) {
@@ -22,6 +23,7 @@ const intelligenceService = {
   loadIntelligenceModules,
 
   getPoller: () => intelligencePoller,
+  isSchemaReady: () => intelligenceSchemaReady,
 
   async maybeStartIntelligencePolling() {
     if (intelligencePoller || intelligencePollingStarting) return;
@@ -46,8 +48,10 @@ const intelligenceService = {
         config: pollingConfig,
         logger: console,
       });
+      intelligenceSchemaReady = Boolean(intelligencePoller);
       console.log('Intelligence polling enabled');
     } catch (error) {
+      intelligenceSchemaReady = false;
       console.error('Intelligence polling initialization failed:', error.message);
     } finally {
       intelligencePollingStarting = false;
@@ -55,7 +59,7 @@ const intelligenceService = {
   },
 
   processIntelligenceRecord(processorName, record) {
-    if (!config.intelligence.enabled) return;
+    if (!config.intelligence.enabled || !intelligenceSchemaReady) return;
     const db = getDb();
     if (!db) return;
 

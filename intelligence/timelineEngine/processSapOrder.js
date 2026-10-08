@@ -111,6 +111,7 @@ async function processSapOrder(orderRecord, options = {}) {
     elapsedMinutes: 0,
     runningMinutes: 0,
     stoppedMinutes: 0,
+    telemetryStoppedMinutes: 0,
     stopCount: 0,
     microStopCount: 0,
     avgSpeed: null,

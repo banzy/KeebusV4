@@ -12,13 +12,13 @@ const previousReading = {
   _id: 'raw-1',
   idDevice: '110100003',
   idTime: new Date('2026-01-01T00:00:00.000Z'),
-  reads: [{ k: 'CN1', v: 100 }]
+  reads: [{ k: 'CN1', v: 100 }, { k: 'CN3', v: 200 }]
 };
 const rawReading = {
   _id: 'raw-2',
   idDevice: '110100003',
   idTime: new Date('2026-01-01T00:00:20.000Z'),
-  reads: [{ k: 'CN1', v: 110 }]
+  reads: [{ k: 'CN1', v: 110 }, { k: 'CN3', v: 204 }]
 };
 const activeRun = {
   runId: 'run-1',
@@ -35,7 +35,7 @@ const fakeDb = {
     }
     if (name === 'production_runs') {
       return {
-        findOne: async () => activeRun,
+        findOne: async (filter) => filter.line === 'B85' ? activeRun : null,
         updateOne: async (filter, update) => updates.push({ name, filter, update }),
         find: () => ({ toArray: async () => storedMetrics })
       };
@@ -45,13 +45,17 @@ const fakeDb = {
         updateOne: async (filter, update) => {
           const next = { ...update.$set };
           const index = storedMetrics.findIndex((item) => (
-            item.deviceId === filter.deviceId && item.timestamp.getTime() === filter.timestamp.getTime()
+            item.deviceId === filter.deviceId && item.line === filter.line &&
+            item.timestamp.getTime() === filter.timestamp.getTime()
           ));
           if (index === -1) storedMetrics.push(next);
           else storedMetrics[index] = next;
           updates.push({ name, filter, update });
         },
-        find: () => ({ toArray: async () => storedMetrics })
+        find: (filter) => ({ toArray: async () => storedMetrics.filter((item) => (
+          item.deviceId === filter.deviceId && item.line === filter.line &&
+          item.timestamp >= filter.timestamp.$gte && item.timestamp < filter.timestamp.$lt
+        )) })
       };
     }
     if (name === 'production_windows') {
@@ -76,10 +80,15 @@ async function runChecks() {
   assert.strictEqual(result.metric.speedPerMinute, 30);
   assert.strictEqual(result.metric.running, true);
   assert.strictEqual(result.metric.runId, 'run-1');
+  assert.deepStrictEqual(result.metrics.map((metric) => metric.line), ['B85', 'B31']);
+  assert.strictEqual(result.metrics[1].counterKey, 'CN3');
+  assert.strictEqual(result.metrics[1].counterDelta, 4);
+  assert.strictEqual(result.metrics[1].runId, null);
   assert.strictEqual(result.window.sampleCount, 1);
   assert.strictEqual(result.window.productionCount, 10);
   assert.strictEqual(result.window.avgSpeed, 30);
-  assert.deepStrictEqual(rawReading.reads, [{ k: 'CN1', v: 110 }]);
+  assert.strictEqual(result.windows[1].productionCount, 4);
+  assert.deepStrictEqual(rawReading.reads, [{ k: 'CN1', v: 110 }, { k: 'CN3', v: 204 }]);
 
   const secondResult = await timelineEngine.processMachineReading(rawReading, {
     db: fakeDb,
@@ -87,8 +96,8 @@ async function runChecks() {
   });
   assert.strictEqual(secondResult.window.sampleCount, 1);
   assert.strictEqual(secondResult.window.productionCount, 10);
-  assert.strictEqual(storedMetrics.length, 1);
-  assert.strictEqual(updates.filter((item) => item.name === 'machine_metrics').length, 2);
+  assert.strictEqual(storedMetrics.length, 2);
+  assert.strictEqual(updates.filter((item) => item.name === 'machine_metrics').length, 4);
 
   const orderUpdates = [];
   const orderDb = {

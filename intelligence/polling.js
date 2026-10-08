@@ -1,7 +1,7 @@
 'use strict';
 
 const { DEVICE_METADATA } = require('./deviceMetadata');
-const { ensureDerivedCollections } = require('./collections');
+const { inspectIntelligenceSchema } = require('./collections');
 const processMachineReading = require('./timelineEngine/processMachineReading');
 
 const CHECKPOINT_SOURCE = 'kvalues__';
@@ -33,16 +33,8 @@ function getDeviceIds(deviceIds) {
 }
 
 function buildRawQuery(deviceId, checkpoint) {
-  const query = { idDevice: deviceId };
-  if (!checkpoint || !checkpoint.lastProcessedTimestamp) return query;
-
-  const timestamp = new Date(checkpoint.lastProcessedTimestamp);
-  if (!Number.isFinite(timestamp.getTime())) return query;
-  query.$or = [{ idTime: { $gt: timestamp } }];
-  if (checkpoint.lastProcessedObjectId) {
-    query.$or.push({ idTime: timestamp, _id: { $gt: checkpoint.lastProcessedObjectId } });
-  }
-  return query;
+  if (!checkpoint || !checkpoint.lastProcessedObjectId) return null;
+  return { idDevice: deviceId, _id: { $gt: checkpoint.lastProcessedObjectId } };
 }
 
 function getRecordTimestamp(record) {
@@ -84,11 +76,19 @@ async function pollOnce({
 
   const stats = { read: 0, processed: 0, skipped: 0 };
   for (const deviceId of getDeviceIds(deviceIds)) {
-    const checkpoint = await db.collection(CHECKPOINT_COLLECTION)
+    let checkpoint = await db.collection(CHECKPOINT_COLLECTION)
       .findOne({ source: CHECKPOINT_SOURCE, deviceId });
+    if (!checkpoint || !checkpoint.lastProcessedObjectId) {
+      const latest = await db.collection(rawCollectionName(deviceId)).findOne(
+        { idDevice: deviceId },
+        { sort: { _id: -1 }, projection: { _id: 1, idTime: 1 } }
+      );
+      if (latest) await saveCheckpoint(db, deviceId, latest, typeof now === 'function' ? now() : now);
+      continue;
+    }
     const records = await db.collection(rawCollectionName(deviceId))
       .find(buildRawQuery(deviceId, checkpoint))
-      .sort({ idTime: 1, _id: 1 })
+      .sort({ _id: 1 })
       .limit(positiveInteger(batchSize, 100))
       .toArray();
 
@@ -151,7 +151,10 @@ function startIntelligencePolling({
 async function initializeIntelligencePolling(options = {}) {
   const config = options.config || getPollingConfig(options.env);
   if (!config.enabled || config.mode !== 'polling') return null;
-  await ensureDerivedCollections(options.db);
+  const schema = await inspectIntelligenceSchema(options.db);
+  if (!schema.ready) {
+    throw new Error(`Intelligence schema not ready: ${schema.issues.join('; ')}`);
+  }
   return startIntelligencePolling({ ...options, config });
 }
 

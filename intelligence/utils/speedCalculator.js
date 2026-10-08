@@ -3,6 +3,7 @@
 const DEFAULT_MAX_GAP_SECONDS = 90;
 
 function asFiniteNumber(value) {
+  if (value === null || value === undefined || (typeof value === 'string' && !value.trim())) return null;
   const number = Number(value);
   return Number.isFinite(number) ? number : null;
 }
@@ -74,10 +75,8 @@ function calculateSpeedFromReadings({
   const rawDelta = currentValue - previousValue;
   if (rawDelta < 0) {
     qualityFlags.push('NEGATIVE_DELTA', 'COUNTER_RESET');
-    baseResult.counterDelta = 0;
-    baseResult.speedPerMinute = 0;
-    return baseResult;
   }
+  if (qualityFlags.length) return baseResult;
 
   baseResult.counterDelta = rawDelta * multiplier;
   baseResult.speedPerMinute = (baseResult.counterDelta * 60) / secondsDelta;

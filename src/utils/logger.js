@@ -38,6 +38,14 @@ const logger = {
   sap(event) {
     appendLogFile('sap_create_ticket_attempts.log', event);
   },
+  // Payload forwarded to SAP by /SAP_crea_ticket (old: "SAP FWD" in logsstops.txt)
+  sapForward(event) {
+    appendLogFile('sap_forwarded.txt', event);
+  },
+  // Rejected or failed /SAP_crea_ticket requests (old: "SAP ERROR")
+  sapError(event) {
+    appendLogFile('sap_errors.txt', event);
+  },
   stop(payload) {
     appendLogFile('stops.log', payload);
   },

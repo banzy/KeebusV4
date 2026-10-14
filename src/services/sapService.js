@@ -42,8 +42,28 @@ async function updateStopSapStatus(select, set) {
   }
 }
 
+// Audit copy of every /SAP_crea_ticket forward/error (same content as the txt logs).
+// Fire-and-forget: a DB problem here must never affect the ticket response.
+async function saveSapTicket(kind, event) {
+  const db = getDb();
+  if (!db) return { ok: false, error: 'DB_NOT_CONNECTED' };
+  try {
+    const rs = await db.collection('SAP_ticket').insertOne({
+      kind,
+      ...event,
+      createdAt: new Date(),
+      ts: Date.now(),
+    });
+    return { ok: true, insertedId: rs.insertedId };
+  } catch (e) {
+    console.error('saveSapTicket failed:', e.message);
+    return { ok: false, error: e.message };
+  }
+}
+
 const sapService = {
   buildSapTrace,
+  saveSapTicket,
   insertStopSapRecord,
   updateStopSapStatus,
 

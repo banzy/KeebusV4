@@ -10,6 +10,18 @@ const logger = require('../utils/logger');
 const router = express.Router();
 const poolSAP = {};
 
+// Each /SAP_crea_ticket event goes to its txt log and to the SAP_ticket collection.
+// To stop writing the txt files later, drop the logger.* line in each helper.
+function recordSapForward(event) {
+  logger.sapForward(event);
+  sapService.saveSapTicket('forwarded', event);
+}
+
+function recordSapError(event) {
+  logger.sapError(event);
+  sapService.saveSapTicket('error', event);
+}
+
 // POST /poolSAP
 router.post('/poolSAP', async (req, res) => {
   const q = req.body;
@@ -91,7 +103,7 @@ router.post('/SAP_crea_ticket', async (req, res) => {
       const pendingWrite = await sapService.insertStopSapRecord(pendingStop);
       if (!pendingWrite.ok) {
         logger.error('::: SAP ERROR local pending insert failed -> ' + JSON.stringify({ stop: stopSelect, sapTrace }));
-        logger.sapError({ type: 'local pending insert failed', stop: stopSelect, sapTrace, data });
+        recordSapError({ type: 'local pending insert failed', stop: stopSelect, sapTrace, data });
         return res.status(200).json({ error: 'LOCAL_STOP_RECORD_FAILED' });
       }
       logger.stop(`to MongoDB pending -> ${pendingStop.line}`);
@@ -168,15 +180,15 @@ router.post('/SAP_crea_ticket', async (req, res) => {
       }
     }
 
-    logger.sapForward({ ...data, offset, sapTrace, ok: incid.ok === 'X', incid });
+    recordSapForward({ ...data, offset, sapTrace, ok: incid.ok === 'X', incid });
     if (incid.ok !== 'X') {
-      logger.sapError({ type: 'final create_ticket failure', stop: stopSelect, sapTrace, data, incid });
+      recordSapError({ type: 'final create_ticket failure', stop: stopSelect, sapTrace, data, incid });
     }
 
     return res.status(200).json(incid);
   }
 
-  logger.sapError({ type: 'bad parameters', body });
+  recordSapError({ type: 'bad parameters', body });
   return res.status(400).json({ error: 'Missing required SAP ticket fields' });
 });
 

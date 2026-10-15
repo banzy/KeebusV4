@@ -86,10 +86,19 @@ const sapService = {
           traceHeaders['X-Keebus-Stop-Key'] = requestMeta.stopKey;
         }
 
+        // Serialize once: the exact string logged below is the exact body sent.
+        const body = JSON.stringify({ werks: 1000, ...data });
+        logger.sapBody(body);
+        sapService.saveSapTicket('body_sent', {
+          requestId: requestMeta.requestId || null,
+          attempt,
+          body,
+        });
+
         const rs = await axios({
           url: config.sap.chvHost + '/crea_ticket?sap-client=100',
           method: 'post',
-          data: { werks: 1000, ...data },
+          data: body,
           headers: {
             'Content-Type': 'application/json',
             Authorization: config.sap.chvAuth,

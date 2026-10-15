@@ -170,13 +170,69 @@ router.get('/api/current', async (req, res) => {
       });
     }
 
-    if (req.headers.authorization !== config.security.apiAuth) {
+    const auth = req.headers.authorization;
+    const { apiAuth, apiAuthKey } = config.security;
+    if (!auth || (auth !== apiAuthKey && auth !== apiAuth)) {
       await limiter.consume(clientKey);
       return res.status(200).send({ error: 'missing headers' });
     }
 
     const q = req.query;
-    if (!q.id) return res.status(200).send({ error: 'id required' });
+
+    // ?c=<company>: current values of every enabled unit of the company
+    if (q.c) {
+      const company = String(q.c);
+      const collection = 'kvalues_' + company;
+      const units = await dbService.getRecordsMapProm(
+        'units',
+        { company, enabled: true },
+        { _id: 0, idDevice: 1, idUnit: 1, defkey: 1 },
+        128,
+        { idDevice: 1 },
+      );
+      if (!units || units.length === 0) {
+        return res.status(200).send({ error: 'no units found for company' });
+      }
+
+      const results = [];
+      for (const unit of units) {
+        try {
+          const values = await dbService.getRecordsMapProm(
+            collection,
+            { idDevice: unit.idDevice },
+            { idTime: 1, reads: 1, _id: 1 },
+            1,
+            -1,
+          );
+          if (values.length > 0 && values[0].reads) {
+            const current = {
+              idDevice: unit.idDevice,
+              idUnit: unit.idUnit,
+              time: values[0].idTime,
+              epcTime: parseInt(new Date(values[0].idTime).getTime() / 1000, 10),
+              values: {},
+            };
+            values[0].reads.forEach((item) => {
+              const num = parseFloat(item.v);
+              current.values[item.k] = Number.isNaN(num) ? item.v : Math.round(num * 10) / 10;
+            });
+            results.push(current);
+          }
+        } catch (e) {
+          console.error(`/api/current values error for ${unit.idDevice}:`, e.message);
+        }
+      }
+
+      // Successful auth: reset the failed-attempt counter for this client
+      try {
+        await limiter.delete(clientKey);
+      } catch (e) {
+        console.error('/api/current limiter reset error:', e.message);
+      }
+      return res.status(200).send(results);
+    }
+
+    if (!q.id) return res.status(200).send({ error: 'company code (c) or id required' });
 
     const company = q.id.substring(2, 5);
     const collection = 'kvalues_' + company;

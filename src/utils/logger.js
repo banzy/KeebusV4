@@ -38,6 +38,10 @@ const logger = {
   sap(event) {
     appendLogFile('sap_create_ticket_attempts.log', event);
   },
+  // Exact request body sent to SAP /crea_ticket, one line per attempt, nothing else
+  sapBody(body) {
+    appendLogFile('sap_body_sent.log', body);
+  },
   // Payload forwarded to SAP by /SAP_crea_ticket (old: "SAP FWD" in logsstops.txt)
   sapForward(event) {
     appendLogFile('sap_forwarded.txt', event);

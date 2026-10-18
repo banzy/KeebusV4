@@ -87,7 +87,7 @@ const sapService = {
         }
 
         // Serialize once: the exact string logged below is the exact body sent.
-        const body = JSON.stringify({ werks: 1000, ...data });
+        const body = JSON.stringify({ aufnr: data.aufnr, werks: 1000, ...data });
         logger.sapBody(body);
         sapService.saveSapTicket('body_sent', {
           requestId: requestMeta.requestId || null,

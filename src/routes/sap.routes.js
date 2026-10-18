@@ -65,6 +65,7 @@ router.post('/SAP_crea_ticket', async (req, res) => {
       ltxa1: body.comment || '',
       tmstart: body.tmstart + offset,
       tmend: body.tmend + offset,
+      offset,
     };
     const dap = body.stopdata || {};
     const stopSelect = { line: body.line, from: body.tmstart, to: body.tmend };

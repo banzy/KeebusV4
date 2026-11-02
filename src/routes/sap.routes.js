@@ -59,7 +59,8 @@ router.post('/SAP_crea_ticket', async (req, res) => {
 
   if (body.line && body.motive && body.tmstart && body.tmend) {
     const data = {
-      aufnr: body.ref,
+      // SAP expects the order number as a string: "<serial>" or "0" when there is no order
+      aufnr: body.ref == null || body.ref === '' ? '0' : String(body.ref),
       arbpl: body.line,
       grund: body.motive,
       ltxa1: body.comment || '',

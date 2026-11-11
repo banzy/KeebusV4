@@ -7,6 +7,7 @@ const FACT_COLLECTIONS = Object.freeze({
   STOPS: 'intel_stops',
   STOP_REPORTS: 'intel_stop_reports',
   ORDER_RUNS: 'intel_order_runs',
+  STOP_CODES: 'intel_stop_codes',
   CHECKPOINTS: 'intel_checkpoints'
 });
 
@@ -25,6 +26,9 @@ const FACT_INDEXES = Object.freeze({
   ],
   [FACT_COLLECTIONS.ORDER_RUNS]: [
     { key: { line: 1, lastSeen: -1 }, name: 'intel_order_runs_line_last_seen' }
+  ],
+  [FACT_COLLECTIONS.STOP_CODES]: [
+    { key: { line: 1, code: 1 }, name: 'intel_stop_codes_line_code' }
   ]
 });
 

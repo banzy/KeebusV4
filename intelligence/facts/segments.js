@@ -12,9 +12,11 @@ const STATES = Object.freeze({
   UNKNOWN: 'UNKNOWN'
 });
 
-// Intervals shorter than this give no speed sample: a few units over one or two
-// seconds produce impossible rates.
-const MIN_SAMPLE_SEC = 10;
+// No per-reading speed is kept. dbwriterAWS stamps each reading with its arrival
+// time at the server (`idTime = new Date()`), not the device's sample time, so a
+// late packet followed by an on-time one gives an 11 s interval holding 20 s of
+// counts (217/min on a 120/min line). Speed is taken over whole segments only:
+// units / durationSec of RUNNING time.
 
 function readCounter(reading, counterKey) {
   if (!reading || !Array.isArray(reading.reads)) return null;
@@ -51,8 +53,7 @@ function classifyInterval({ prev, cur, counterKey, maxGapSec }) {
     state: STATES.UNKNOWN,
     gap,
     reset: false,
-    missingValue: false,
-    speed: null
+    missingValue: false
   };
 
   if (before === null || after === null) {
@@ -67,9 +68,6 @@ function classifyInterval({ prev, cur, counterKey, maxGapSec }) {
   interval.units = delta;
   if (delta === 0) interval.state = STATES.STOPPED;
   else interval.state = gap ? STATES.GAP : STATES.RUNNING;
-  if (interval.state === STATES.RUNNING && durationSec >= MIN_SAMPLE_SEC) {
-    interval.speed = (delta * 60) / durationSec;
-  }
   return interval;
 }
 
@@ -112,7 +110,6 @@ function splitBySlot(interval, slotSec) {
 
 module.exports = {
   STATES,
-  MIN_SAMPLE_SEC,
   readCounter,
   readingTime,
   classifyInterval,

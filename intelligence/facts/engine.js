@@ -10,11 +10,11 @@
 const { DEVICE_METADATA } = require('../deviceMetadata');
 const { FACT_COLLECTIONS, ensureFactSchema } = require('./collections');
 const { STATES, classifyInterval, splitBySlot, readingTime } = require('./segments');
-const { normalizeStopReport, reasonsForStop } = require('./reasons');
+const { normalizeStopReport, normalizeStopTypes, reasonsForStop } = require('./reasons');
 const { normalizeOrderSnapshot } = require('./orders');
 const { getFactConfig } = require('./config');
 
-const { SEGMENTS, STOPS, STOP_REPORTS, ORDER_RUNS, CHECKPOINTS } = FACT_COLLECTIONS;
+const { SEGMENTS, STOPS, STOP_REPORTS, ORDER_RUNS, STOP_CODES, CHECKPOINTS } = FACT_COLLECTIONS;
 
 function idText(value) {
   return value === undefined || value === null ? null : String(value);
@@ -88,6 +88,7 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
     stopsClosed: 0,
     reports: 0,
     orders: 0,
+    stopCodes: 0,
     skipped: 0
   };
 
@@ -153,10 +154,6 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
             resets
           }
         };
-        if (interval.speed !== null) {
-          update.$max = { maxSpeed: interval.speed };
-          update.$min = { minSpeed: interval.speed };
-        }
         const result = await col(SEGMENTS).updateOne({ _id: open._id, lastRawId: prevId }, update);
         if (result.matchedCount === 1) {
           state.segment = { ...open, end: piece.end.getTime(), lastRawId: curId };
@@ -188,8 +185,6 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
             samples,
             gapSec: piece.gapSec,
             resets,
-            maxSpeed: interval.speed,
-            minSpeed: interval.speed,
             orderRef: order.orderRef,
             orderStatus: order.orderStatus,
             firstRawId: prevId,
@@ -219,6 +214,12 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
       .maxTimeMS(timeLimit())
       .toArray();
     const result = reasonsForStop(stop, reports);
+    const codeIds = result.reasons.filter((r) => r.subcat).map((r) => `${stop.line}|${r.subcat}`);
+    if (codeIds.length) {
+      const codes = await col(STOP_CODES).find({ _id: { $in: codeIds } }).maxTimeMS(timeLimit()).toArray();
+      const textByCode = new Map(codes.map((code) => [code.code, code.text]));
+      for (const reason of result.reasons) reason.text = textByCode.get(reason.subcat) || null;
+    }
     await col(STOPS).updateOne(
       { _id: stopId },
       {
@@ -528,11 +529,32 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
     return { status: 'processed' };
   }
 
+  // Stop types pass through /SAP_tipos_inc when an operator opens the Stops page.
+  // Codes seen before are updated; codes SAP no longer lists are kept.
+  async function applyStopTypes(record) {
+    const codes = normalizeStopTypes(record && record.line, record && record.types, now());
+    if (!codes.length) {
+      stats.skipped += 1;
+      return { status: 'skipped' };
+    }
+    const time = now();
+    for (const { _id, ...fields } of codes) {
+      await col(STOP_CODES).updateOne(
+        { _id },
+        { $set: { ...withoutEmpty(fields), updatedAt: time }, $setOnInsert: { createdAt: time } },
+        { upsert: true }
+      );
+    }
+    stats.stopCodes += codes.length;
+    return { status: 'processed', codes: codes.length };
+  }
+
   async function handle(task) {
     if (!task) return null;
     if (task.type === 'collection') return followCollection(task.name);
     if (task.type === 'order') return applyOrder(task.record);
     if (task.type === 'stop') return applyReport(task.record);
+    if (task.type === 'stopTypes') return applyStopTypes(task.record);
     throw new Error(`Unknown task type ${task.type}`);
   }
 
@@ -542,6 +564,7 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
     applyRawReading,
     applyOrder,
     applyReport,
+    applyStopTypes,
     followCollection,
     followedCollections: () => [...followed],
     collectionForDevice: (deviceId) => (

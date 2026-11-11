@@ -43,6 +43,30 @@ function normalizeStopReport(record, now = new Date()) {
   };
 }
 
+// SAP stop types for one line, as /SAP_tipos_inc returns them:
+// [{ grupo, grund: 'IL46', grdtx: 'IL46-Ajustes etiquetadora' }, ...]
+function normalizeStopTypes(line, types, now = new Date()) {
+  const lineName = textOrNull(line);
+  if (!lineName || !Array.isArray(types)) return [];
+  const codes = new Map();
+  for (const type of types) {
+    const code = type && textOrNull(type.grund);
+    if (!code) continue;
+    const label = textOrNull(type.grdtx);
+    const text = label && label.includes('-') ? textOrNull(label.slice(label.indexOf('-') + 1)) : label;
+    codes.set(code, {
+      _id: `${lineName}|${code}`,
+      line: lineName,
+      code,
+      group: textOrNull(type.grupo),
+      text,
+      label,
+      seenAt: now
+    });
+  }
+  return [...codes.values()];
+}
+
 function overlapMs(aStart, aEnd, bStart, bEnd) {
   return Math.max(0, Math.min(aEnd, bEnd) - Math.max(aStart, bStart));
 }
@@ -116,6 +140,7 @@ function reasonsForStop(stop, reports) {
 module.exports = {
   epochToDate,
   normalizeStopReport,
+  normalizeStopTypes,
   unionMs,
   reasonsForStop
 };

@@ -76,11 +76,11 @@ async function run() {
   assert.strictEqual(l1[3].start.toISOString(), '2025-12-04T20:02:00.000Z');
   assert.strictEqual(l1[3].units, 150);
   assert.strictEqual(l1[3].gapSec, 120);
-  assert.strictEqual(l1[3].maxSpeed, null);
   assert.strictEqual(l1[4].end.toISOString(), '2025-12-04T20:05:00.000Z');
   assert.strictEqual(l1[5].start.toISOString(), '2025-12-04T20:05:00.000Z');
   assert.strictEqual(l1[4].units + l1[5].units, 1325 - 1225);
-  assert.strictEqual(l1[0].maxSpeed, 75);
+  assert.strictEqual(l1[0].units * 60 / l1[0].durationSec, 75, 'speed is taken over the segment');
+  assert.ok(!('maxSpeed' in l1[0]));
   assert.ok(l1.every((s) => s.orderRef === '000012529501'), 'segments carry the current order');
 
   const stops = db.all('intel_stops').sort((a, b) => a.start - b.start);
@@ -156,6 +156,18 @@ async function run() {
     assert.deepStrictEqual(JSON.parse(crashSnapshot()), JSON.parse(complete), 'no duplicate stop, segments completed');
   }
 
+  // SAP stop types seen on the route give the code its text.
+  const types = await engine2.applyStopTypes({
+    line: 'L1',
+    types: [
+      { grupo: 'Línea', grund: 'IL46', grdtx: 'IL46-Ajustes etiquetadora' },
+      { grupo: 'Línea', grund: 'IL07', grdtx: 'IL07-Falta material' },
+      { grupo: 'Línea', grund: '' }
+    ]
+  });
+  assert.strictEqual(types.codes, 2);
+  assert.strictEqual((await engine2.applyStopTypes({ line: 'L1', types: { error: 'SAP down' } })).status, 'skipped');
+
   // A report that arrives after the stop is attached to it.
   await engine2.applyReport({
     line: 'L1', from: (BASE + 40000) / 1000, to: (BASE + 100000) / 1000,
@@ -163,6 +175,7 @@ async function run() {
   });
   const explained = db.all('intel_stops').find((s) => s.line === 'L1');
   assert.strictEqual(explained.primaryReason, 'IL46');
+  assert.strictEqual(explained.reasons[0].text, 'Ajustes etiquetadora');
   assert.strictEqual(explained.explainedSec, 60);
   assert.strictEqual(explained.coverage, 1);
 

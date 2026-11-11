@@ -35,6 +35,7 @@ function matches(doc, filter = {}) {
         if (op === '$lt') return value !== undefined && compare(value, operand) < 0;
         if (op === '$lte') return value !== undefined && compare(value, operand) <= 0;
         if (op === '$ne') return !same(value, operand);
+        if (op === '$in') return operand.some((item) => same(value, item));
         throw new Error(`fakeDb: unsupported operator ${op}`);
       });
     }

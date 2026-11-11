@@ -1,7 +1,7 @@
 'use strict';
 
 const assert = require('assert');
-const { normalizeStopReport, reasonsForStop, unionMs } = require('./reasons');
+const { normalizeStopReport, normalizeStopTypes, reasonsForStop, unionMs } = require('./reasons');
 const { normalizeOrderSnapshot } = require('./orders');
 
 const sec = (iso) => Date.parse(iso) / 1000;
@@ -43,6 +43,19 @@ assert.deepStrictEqual(result.reasons[0].msgs, ['ajustes etiqueta']);
 assert.strictEqual(result.explainedSec, 840);
 assert.strictEqual(result.coverage, 840 / 1200);
 assert.strictEqual(reasonsForStop(stop, []).primaryReason, null);
+
+// SAP stop types: one code per line, text after the first dash, duplicates once.
+const codes = normalizeStopTypes('B13', [
+  { grupo: 'Línea', grund: 'IL46', grdtx: 'IL46-Ajustes etiquetadora' },
+  { grupo: 'Línea', grund: 'IL46', grdtx: 'IL46-Ajustes etiquetadora' },
+  { grupo: 'Envasado', grund: 'IE07', grdtx: 'IE07-Dosificadora - presión' },
+  { grund: null }
+]);
+assert.deepStrictEqual(codes.map((c) => [c._id, c.group, c.text]), [
+  ['B13|IL46', 'Línea', 'Ajustes etiquetadora'],
+  ['B13|IE07', 'Envasado', 'Dosificadora - presión']
+]);
+assert.deepStrictEqual(normalizeStopTypes('B13', { error: 'x' }), []);
 
 // Order snapshots: one run per line and order; zero refs are ignored.
 const snapshot = normalizeOrderSnapshot({

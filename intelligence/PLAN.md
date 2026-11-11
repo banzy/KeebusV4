@@ -78,7 +78,7 @@ The four existing derived collections are left in place until the `intel_` ones 
 
 #### Phase 1 result (2026-11-11, local)
 
-Built in `intelligence/facts/` (see its README). Server changes: the service rewritten as the door, one line in the socket `refresh` handler, one stop tap in `sap.routes.js`, four read routes and a `facts` block in the status route.
+Built in `intelligence/facts/` (see its README). Server changes: the service rewritten as the door, one line in the socket `refresh` handler, two taps in `sap.routes.js` (stop write, stop types), five read routes and a `facts` block in the status route.
 
 - **Replay of B12 and B13, 4–5 Dec 2025:** 3,991 readings, 914 order snapshots and 112 stop reports in 2 s. Hourly B13 speed is about 95/min until 20:00 on 4 Dec and 61–72/min from 21:00 to 10:00 on 5 Dec; measured stops get the operator codes seen by hand (`IQ05`, `IL01`, `IL46`). Each order is one run; B13's order shows two `time_start` values exactly one hour apart, which is where the old duplicate runs came from.
 - **Unit tests** (13 scripts pass): segments, reasons, order runs, exactly-once after a crash at two points, bounded queue, breaker, kill switch.
@@ -113,9 +113,13 @@ Built in `intelligence/facts/` (see its README). Server changes: the service rew
 
 The old engine and its four collections are untouched and no longer called.
 
+## Settled after phase 1
+
+- **Stop code meanings:** collected from `/SAP_tipos_inc` as the Stops page loads them (tap on the route, no extra SAP call) into `intel_stop_codes`, and attached to stop reasons.
+- **High sample speeds:** caused by readings being stamped with server arrival time. Per-reading speeds were removed; speed is taken over segments.
+- **One-hour `time_start` shifts:** the order route converts SAP local time with the cached DST flag (`q.time_start - (getDST() ? 7200 : 3600)`), the same flag suspected for SAP tickets.
+
 ## Still open
 
-- Load the stop code meanings from `/SAP_tipos_inc` (all stop types with their categories) into the reference layer. Needed for phase 4.
 - Buffered readings stored by `dbwriterAWS` with an old `_id` (`BF`) are not seen. None exist in the local copy; check production.
-- The unit of `num_items` and `RCN` in order snapshots.
-- Some sample speeds remain high (up to about 200/min on B13 against a normal 120); `maxSpeed` is not to be trusted until checked.
+- Confirm order units: `RCN` is counter units since the order start; `num_items` looks like boxes (`RCN` stays at 50–90% of `num_items × items_box` on 30 finished B12 orders). Needed for plan-versus-actual in phase 3.

@@ -256,6 +256,7 @@ function createDoor({
     notifyReading,
     submitOrder: (record) => submit('order', record),
     submitStop: (record) => submit('stop', record),
+    submitStopTypes: (record) => submit('stopTypes', record),
     status,
     refreshKillSwitch
   };

@@ -109,6 +109,7 @@ registerIntelligenceReadRoute('/api/intelligence/facts/segments', 'intel_segment
 registerIntelligenceReadRoute('/api/intelligence/facts/stops', 'intel_stops', 'start');
 registerIntelligenceReadRoute('/api/intelligence/facts/stop-reports', 'intel_stop_reports', 'start');
 registerIntelligenceReadRoute('/api/intelligence/facts/orders', 'intel_order_runs', 'lastSeen');
+registerIntelligenceReadRoute('/api/intelligence/facts/stop-codes', 'intel_stop_codes', 'seenAt');
 
 // Master inspection routes
 registerMasterIntelligenceReadRoute('/api/intelligence/master/machine-metrics', 'machine_metrics', 'timestamp');

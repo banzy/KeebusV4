@@ -97,13 +97,14 @@ const intelligenceService = {
     }
   },
 
-  // Order and stop taps in the routes. Only the two record types below are used.
+  // Taps in the routes: order snapshots, stop reports and SAP stop types.
   processIntelligenceRecord(processorName, record) {
     if (!config.intelligence.enabled) return;
     try {
       const door = getDoor();
       if (processorName === 'processSapOrder') door.submitOrder(record);
       else if (processorName === 'processStopEvent') door.submitStop(record);
+      else if (processorName === 'stopTypes') door.submitStopTypes(record);
     } catch (error) {
       // a tap must never affect the request that triggered it
     }

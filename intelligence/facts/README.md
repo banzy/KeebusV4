@@ -20,6 +20,7 @@ Phase 1 of `intelligence/PLAN.md`. It turns readings, order snapshots and operat
 | Readings | `refresh` socket event from `dbwriterAWS` (`src/sockets/index.js`), plus the timer | `kvalues_<company>` documents after the stored `_id` position, oldest first |
 | Orders | Tap after the insert in `orders.routes.js` | The record itself |
 | Stops | Tap after the local stop write in `sap.routes.js`, before SAP is called | The record itself |
+| Stop codes | Tap in `/SAP_tipos_inc` when the Stops page loads a line's stop types | The SAP answer the route already returns; no extra SAP call |
 
 On first start the reading position is set to the newest document: collection starts from that moment. Nothing older is read.
 
@@ -29,10 +30,11 @@ On first start the reading position is set to the newest document: collection st
 
 | Collection | One row per | Notes |
 |---|---|---|
-| `intel_segments` | Run of one state on one line, never crossing a 5-minute slot | States: `RUNNING`, `STOPPED`, `GAP`, `UNKNOWN`. Carries `units`, `durationSec`, `gapSec`, sample `maxSpeed`/`minSpeed`, current `orderRef` and `orderStatus` |
-| `intel_stops` | Measured stop: continuous `STOPPED` time on a line | `kind` is `micro` (< 3 min) or `stop`; `reasons`, `primaryReason`, `explainedSec`, `coverage` come from overlapping reports |
+| `intel_segments` | Run of one state on one line, never crossing a 5-minute slot | States: `RUNNING`, `STOPPED`, `GAP`, `UNKNOWN`. Carries `units`, `durationSec`, `gapSec`, current `orderRef` and `orderStatus`. Speed is `units / durationSec` of `RUNNING` segments |
+| `intel_stops` | Measured stop: continuous `STOPPED` time on a line | `kind` is `micro` (< 3 min) or `stop`; `reasons` (with code text when known), `primaryReason`, `explainedSec`, `coverage` come from overlapping reports |
 | `intel_stop_reports` | Operator report, keyed by line, from, to | Category, code, message, SAP status |
 | `intel_order_runs` | Line and order | Every `time_start` value seen, `statusHistory`, product, planned items as reported |
+| `intel_stop_codes` | Line and SAP stop code | Group (`grupo`) and text (`grdtx`) from SAP |
 | `intel_checkpoints` | Source collection position and device's last reading | |
 
 All times are UTC.
@@ -41,15 +43,17 @@ All times are UTC.
 
 - **A stop is measured, not reported.** A flat counter is `STOPPED` however long the interval. Reports only explain stops; a stop with no report has `coverage` 0.
 - **Gaps are kept apart.** When the counter moved across a reporting gap longer than 90 s, the segment is `GAP`: output is exact, how much of it was running is not known. Speeds come from `RUNNING` only. On B13 at night these gaps are about 20 minutes per hour.
+- **No speed per reading.** `dbwriterAWS` stamps a reading with its arrival time at the server, not the device's sample time. A late packet followed by an on-time one gives an 11 s interval holding 20 s of counts, which reads as over 200/min on a 120/min line. Speed is only taken over whole segments.
 - **Overlapping reports count once** in `explainedSec`.
 - **Exactly once.** Adding writes are conditional on the row's `lastRawId`, new rows are upserts on deterministic ids, and each line's newest segment is its high-water mark. Replaying readings after a crash changes nothing (tested).
 
 ## Not handled yet
 
 - Buffered readings that `dbwriterAWS` stores with an old `_id` (the `BF` field) arrive behind the read position and are not seen. None exist in the local copy.
-- Stop code meanings (`/SAP_tipos_inc` returns them by category) are not loaded yet; reasons are stored as codes.
+- Stop code texts arrive only for lines whose Stops page has been opened since the engine started. A stop closed before its line's codes arrived keeps the code without text until a report updates it.
 - Lines and counters still come from `deviceMetadata.js`.
-- The unit of `num_items` and `RCN` in orders is not confirmed, so they are stored as reported.
+- Order quantities are stored as reported. `RCN` is counter units since the order start (`orders.routes.js`). `num_items` behaves like boxes: over 30 finished B12 orders, `RCN` never passed `num_items × items_box` and usually ended at 50–90% of it. Not confirmed.
+- Order `time_start` arrives in local time and is converted with the cached DST flag (`orders.routes.js`), which is why one order can carry values one hour apart.
 
 ## Checking it
 

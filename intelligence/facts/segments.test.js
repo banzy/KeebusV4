@@ -7,12 +7,12 @@ const at = (iso) => new Date(iso);
 const reading = (iso, value, key = 'CN1') => ({ idTime: at(iso), reads: [{ k: key, v: value }] });
 const classify = (prev, cur) => classifyInterval({ prev, cur, counterKey: 'CN1', maxGapSec: 90 });
 
-// Moving counter inside the gap limit: running, with a sample speed.
+// Moving counter inside the gap limit: running.
 let interval = classify(reading('2025-12-04T20:00:00Z', 100), reading('2025-12-04T20:00:20Z', 125));
 assert.strictEqual(interval.state, STATES.RUNNING);
 assert.strictEqual(interval.units, 25);
-assert.strictEqual(interval.speed, 75);
 assert.strictEqual(interval.gap, false);
+assert.strictEqual('speed' in interval, false, 'no per-reading speed is kept');
 
 // Flat counter is stopped, however long the interval.
 interval = classify(reading('2025-12-04T20:00:00Z', 100), reading('2025-12-04T20:10:00Z', 100));
@@ -20,16 +20,10 @@ assert.strictEqual(interval.state, STATES.STOPPED);
 assert.strictEqual(interval.gap, true);
 assert.strictEqual(interval.units, 0);
 
-// Moving counter across a gap: units exact, its own state, no sample speed.
+// Moving counter across a gap: units exact, its own state.
 interval = classify(reading('2025-12-04T20:00:00Z', 100), reading('2025-12-04T20:03:00Z', 400));
 assert.strictEqual(interval.state, STATES.GAP);
 assert.strictEqual(interval.units, 300);
-assert.strictEqual(interval.speed, null);
-
-// Very short intervals are running but give no speed sample.
-interval = classify(reading('2025-12-04T20:00:00Z', 100), reading('2025-12-04T20:00:02Z', 118));
-assert.strictEqual(interval.state, STATES.RUNNING);
-assert.strictEqual(interval.speed, null);
 
 // Counter going back or missing: unknown, no units.
 interval = classify(reading('2025-12-04T20:00:00Z', 100), reading('2025-12-04T20:00:20Z', 5));

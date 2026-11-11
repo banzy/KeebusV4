@@ -200,6 +200,7 @@ router.post('/SAP_crea_ticket', async (req, res) => {
 router.post('/SAP_tipos_inc', async (req, res) => {
   const line = req.body.line || 'B21';
   const data = await sapService.getIncidentTypes(line);
+  if (Array.isArray(data)) intelligenceService.processIntelligenceRecord('stopTypes', { line, types: data });
   return res.status(200).json(data);
 });
 

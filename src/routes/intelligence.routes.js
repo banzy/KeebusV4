@@ -30,6 +30,7 @@ router.get('/api/intelligence/status', (req, res) => {
     connected: Boolean(isConnected() && getDb()),
     pollerActive: Boolean(poller),
     schemaReady: intelligenceService.isSchemaReady(),
+    facts: intelligenceService.getStatus(),
   });
 });
 
@@ -102,6 +103,12 @@ registerIntelligenceReadRoute('/api/intelligence/machine-metrics', 'machine_metr
 registerIntelligenceReadRoute('/api/intelligence/windows', 'production_windows', 'windowStart');
 registerIntelligenceReadRoute('/api/intelligence/runs', 'production_runs', 'startTime');
 registerIntelligenceReadRoute('/api/intelligence/events', 'production_events', 'eventStart');
+
+// Real-time fact collections (intelligence/facts)
+registerIntelligenceReadRoute('/api/intelligence/facts/segments', 'intel_segments', 'start');
+registerIntelligenceReadRoute('/api/intelligence/facts/stops', 'intel_stops', 'start');
+registerIntelligenceReadRoute('/api/intelligence/facts/stop-reports', 'intel_stop_reports', 'start');
+registerIntelligenceReadRoute('/api/intelligence/facts/orders', 'intel_order_runs', 'lastSeen');
 
 // Master inspection routes
 registerMasterIntelligenceReadRoute('/api/intelligence/master/machine-metrics', 'machine_metrics', 'timestamp');

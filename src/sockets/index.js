@@ -4,6 +4,7 @@ const { getDb } = require('../config/database');
 const { getDateObjectId, safeObjectId } = require('../utils/objectId');
 const pushoverService = require('../services/pushoverService');
 const { getUnitsGrid } = require('../routes/telemetry.routes');
+const intelligenceService = require('../services/intelligenceService');
 
 let io = null;
 let prevClientsCount = 0;
@@ -53,6 +54,8 @@ function initSockets(server) {
           reads: data.reads,
         });
         io.to(data.idDevice).emit('keepalive', true);
+        // dbwriterAWS sends this after every stored reading. Never throws.
+        intelligenceService.notifyReading(data.idDevice);
       }
     });
 

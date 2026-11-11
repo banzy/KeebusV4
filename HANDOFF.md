@@ -53,7 +53,7 @@ KeebusV4 is the rewrite of **keebusV3**, a monolith that is still running in pro
 - Symptom: V4 `dbwriterAWS` printed `upstream socket error: server error`. Writes to Mongo worked.
 - Cause found: socket.io protocol mismatch. V3 `keebusAmazon.js` is a socket.io v2 server. V4 used `socket.io-client` 4.8.3, which cannot handshake with a v2 server.
 - Change made: `socket.io-client` set to `^2.3.1` in `package.json` and the `require` in `dbwriterAWS.js` updated for the v2 export shape. A load check and `node -c` passed. The server-side `socket.io` stays at v4.
-- **Not confirmed:** the thread ends before the user ran `npm run dbwriter` against the live server. The expected success line is `socket connected SSL keebus.pro`. Note the downgrade targets V3's `keebusAmazon.js`. V4 `server.js` runs socket.io v4, and a v4 server normally rejects v2 clients unless `allowEIO3` is set (not checked in this repo). When `server.js` replaces V3, move the client back to v4 or enable that option.
+- **Not confirmed:** the thread ends before the user ran `npm run dbwriter` against the live server. The expected success line is `socket connected SSL keebus.pro`. Note the downgrade targets V3's `keebusAmazon.js`. V4 `server.js` runs socket.io v4 with `allowEIO3: true` (`src/sockets/index.js:17`), so it also accepts this v2 client.
 - The "missing" Redis and `Keebus Server: 4.10` startup lines are expected. V4 removed Redis on purpose.
 
 ### 4.2 `/api/current` and the `c=` company mode (2 Nov)

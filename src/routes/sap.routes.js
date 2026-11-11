@@ -119,6 +119,8 @@ router.post('/SAP_crea_ticket', async (req, res) => {
         sapUpdatedAt: Date.now(),
       });
     }
+    // The operator's reason is known once the stop is stored locally, whatever SAP answers.
+    intelligenceService.processIntelligenceRecord('processStopEvent', pendingStop);
 
     let incid = await sapService.createIncid(data, 30000, 3, sapTrace);
 

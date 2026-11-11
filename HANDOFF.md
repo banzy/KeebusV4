@@ -1,6 +1,6 @@
 # KeebusV4 — Handoff
 
-Written 2026-11-11 from the repo at `/Users/vip/dev/KeebusV4` (HEAD `b772f2b1`, working tree clean) and two Claude Code threads:
+Written 2026-11-11 from the repo at `/Users/vip/dev/KeebusV4` (checked at HEAD `b772f2b1`; HEAD is now `d585f80f`, which adds this file and `.mcp.json`) and two Claude Code threads:
 "V4/dbwriterAWS initial results" (11 Nov) and "API request authorization issue" (2 Nov, covers work from mid-Oct).
 Only those two threads mention the intelligence layer by name. The intelligence code itself (commit `fdbdf0ac`, "intel beta 2", 8 Oct) was built in a session I did not read, so that section comes from the code and README, not from a conversation.
 
@@ -60,13 +60,13 @@ KeebusV4 is the rewrite of **keebusV3**, a monolith that is still running in pro
 - The V3 behaviour was `GET /api/current?c=016`, returning all units and values for a company. The V4 route only took `?id=<full device id>`.
 - Restored in `src/routes/telemetry.routes.js`: the `c=` company mode and the `API_AUTH_KEY` check, with `id=` mode kept.
 - **Not confirmed:** whether it was tested after a restart. The suggested check is `curl -i 'https://keebus.pro/api/current?c=016' --header 'Authorization: <API_AUTH_KEY value>'`. Each wrong attempt uses one of the 5 hourly tries.
-- The company code is taken from characters of the device id, so a bare `016` passed as `id=` returns `[]`.
+- The company code is `idDevice.substring(2, 5)` (the same rule is in `intelligence/polling.js:25`), so device `110100005` belongs to company `010` and reads from `kvalues_010`. A bare `016` passed as `id=` gives company `6`, which has no collection, and returns `[]`.
 
 ### 4.3 SAP ticket creation
 - **Logging:** `createIncid` in `src/services/sapService.js` now builds the body once, logs that exact string to `logs/sap_body_sent.log` and sends the same string. A copy is stored in the `SAP_ticket` collection (`kind: 'body_sent'`). The older `sap_create_ticket_attempts.log` is metadata only and never held the body.
 - **`aufnr` as string:** SAP shows order `0` for tickets that left Keebus with a numeric order. `src/routes/sap.routes.js` now sends `aufnr` as a string, and `0`, `null`, `undefined` or `""` become `"0"` (commit `b772f2b1`).
 - **Open, unresolved:** tickets from 28 Oct (lines B42, B51, B41) arrived with order 0 after the string change, which has never been confirmed as deployed. The user says the problem began with the **MongoDB 3.6 → 8.0 migration**. Checks suggested but not yet reported back:
-  - `db.orders_010.aggregate([{ $group: { _id: { $type: "$ref" }, n: { $sum: 1 } } }])` to see how `ref` is stored now.
+  - `db.orders_010.aggregate([{ $group: { _id: { $type: "$ref" }, n: { $sum: 1 } } }])` to see how `ref` is stored now. Run on the **local** copy on 11 Nov: all 1,138,738 documents have `ref` as a string. That says nothing about production after the 3.6 → 8.0 migration, so run it there too.
   - A sample of recent `orders_010` records and the empty-order case for the failing lines.
   - Whether `mongodb@^5.9.2` is supported against MongoDB 8.0, since a driver change could alter how numbers are read.
   - The frontend sends `ref: 0` when no order is loaded (`source/views/Stops/Stops.js:622`), and `parseInt` gives `NaN` which JSON turns into `null`.
@@ -106,10 +106,24 @@ Known gaps, stated in the README:
 - Historical conversion of source orders and stop records is not done, so historical order performance and event-based downtime are incomplete.
 - Existing routes still use their own device mapping. The engine is not yet wired into them.
 
-## 6. Suggested next steps
+## 6. Local environment and MongoDB MCP (added 11 Nov)
+
+**MCP server.** `.mcp.json` defines a `mongodb` server (official `mongodb-mcp-server` 3.2.1, read-only, telemetry off, `mongodb://localhost`).
+- Run through `npx`, 3.2.1 crashed at startup (`ERR_MODULE_NOT_FOUND` for `@modelcontextprotocol/server`) and the connection timed out after 30 s. It is now installed once in `~/.claude/mcp/mongodb-mcp-server` and `.mcp.json` runs it with `node` from there. The handshake answers in about 1 s, and the tools worked after a reconnect.
+- **Open:** the committed `.mcp.json` (`d585f80f`) still has the old `npx` command. The `node` change is uncommitted, and its path is specific to this machine. Commit it or make it portable before anyone else uses the file.
+
+**Local database** (`mongodb://localhost`, no auth; the `admin` URI in `.env` is rejected). MongoDB 8.0.28, database `keebus`, 49 collections. It is a sample copy, not live data:
+- `kvalues_010` has 100,000 readings, the newest from 5 Dec 2025. `kvalues_016`, `001`, `002`, `005` and `015` are empty, so company 016 cannot be tested locally.
+- `orders_010` has about 1.14 million documents, with `ref` stored as a string.
+- The intelligence collections already hold output of earlier local backfills: `machine_metrics` 1,632, `production_windows` 591, `production_runs` 19, `production_events` 0, and 7 rows in `intelligence_checkpoints` (last processed 1 Dec 2025, updated 4 Sep 2026). `production_events` being empty matches the README: the stop-record stage is not converted yet.
+- The `source: "kvalues__"` value in the checkpoints is a fixed label (`CHECKPOINT_SOURCE` in `intelligence/polling.js:7`), not a malformed collection name.
+- `.env` in this repo still holds the rejected URI. I did not change it.
+
+## 7. Suggested next steps
 
 1. Confirm V4 `dbwriterAWS` connects to the live V3 `keebusAmazon.js` (`socket connected SSL keebus.pro`), then plan the socket.io client version for the day `server.js` replaces V3.
 2. Run the Mongo `ref` type checks above and report results. This is the leading lead for the order-0 SAP tickets. Check the deployed code includes `b772f2b1`.
 3. Look at `getDST()` and the DST cache, and ask SAP whether they expect offset 7200 in summer.
 4. Rotate `API_AUTH`. Fix `ecosystem.config.js` paths and decide on the TLS model.
 5. Decide when to enable the intelligence engine, starting with `prepareSchema.js` against a non-production database.
+6. Commit the working `.mcp.json`, and decide whether the local `.env` should use `mongodb://localhost`.

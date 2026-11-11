@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "mongodb": {
-      "command": "npx",
-      "args": ["-y", "mongodb-mcp-server@3.2.1"],
+      "command": "node",
+      "args": ["/Users/vip/.claude/mcp/mongodb-mcp-server/node_modules/.bin/mongodb-mcp-server"],
       "env": {
         "MDB_MCP_CONNECTION_STRING": "mongodb://localhost",
         "MDB_MCP_READ_ONLY": "true",

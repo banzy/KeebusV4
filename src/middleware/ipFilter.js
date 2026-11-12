@@ -20,16 +20,28 @@ function ipFilter(req, res, next) {
   if (
     path === '/api/current' ||
     path === '/api/analytics/track' ||
-    path.startsWith('/api/analytics/track') ||
     path === '/api/intelligence/status' ||
-    path.startsWith('/statics') ||
-    path.startsWith('/kb') ||
+    path === '/kb' ||
+    path.startsWith('/kb/') ||
     path === '/get-ip'
   ) {
     return next();
   }
 
   const clientIp = getClientIp(req);
+
+  // Shadow check before switching to req.ip: a mismatch means X-Forwarded-For
+  // carried extra entries (client-supplied or an extra proxy hop).
+  const proxyIp = (req.ip || '').replace(/^::ffff:/, '');
+  if (proxyIp !== clientIp) {
+    console.log('[ipFilter shadow]', {
+      legacyIp: clientIp,
+      reqIp: proxyIp,
+      xff: req.headers['x-forwarded-for'] || null,
+      xRealIp: req.headers['x-real-ip'] || null,
+      path: req.originalUrl,
+    });
+  }
   const { whiteIPs, rangeIp, rangeIpTemp } = config.security;
 
   const isWhitelisted =

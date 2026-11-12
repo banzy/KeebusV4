@@ -19,7 +19,6 @@ function ipFilter(req, res, next) {
   const path = req.path || req.originalUrl || '';
   if (
     path === '/api/current' ||
-    path === '/api/analytics/track' ||
     path === '/api/intelligence/status' ||
     path === '/kb' ||
     path.startsWith('/kb/') ||

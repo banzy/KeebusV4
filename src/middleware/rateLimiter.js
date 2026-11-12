@@ -2,7 +2,6 @@ const { RateLimiterMongo, RateLimiterMemory } = require('rate-limiter-flexible')
 const { getDb } = require('../config/database');
 
 let limiterApiCurrent = null;
-let limiterAnalyticsTrack = null;
 
 function getLimiterApiCurrent() {
   if (!limiterApiCurrent) {
@@ -29,30 +28,6 @@ function getLimiterApiCurrent() {
   return limiterApiCurrent;
 }
 
-function getLimiterAnalyticsTrack() {
-  if (!limiterAnalyticsTrack) {
-    const db = getDb();
-    if (db) {
-      limiterAnalyticsTrack = new RateLimiterMongo({
-        storeClient: db,
-        dbName: db.databaseName,
-        tableName: 'rate_limits',
-        keyPrefix: 'analytics_track',
-        points: 20,
-        duration: 60,
-      });
-    } else {
-      limiterAnalyticsTrack = new RateLimiterMemory({
-        keyPrefix: 'analytics_track_mem',
-        points: 20,
-        duration: 60,
-      });
-    }
-  }
-  return limiterAnalyticsTrack;
-}
-
 module.exports = {
   getLimiterApiCurrent,
-  getLimiterAnalyticsTrack,
 };

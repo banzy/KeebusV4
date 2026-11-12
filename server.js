@@ -8,7 +8,11 @@ const chalk = require('chalk');
 const cron = require('node-cron');
 
 const config = require('./src/config/env');
-const { initDatabase, closeDatabase } = require('./src/config/database');
+const {
+  initDatabase,
+  closeDatabase,
+  getClient,
+} = require('./src/config/database');
 const { ensureIndexes: ensureKvIndexes } = require('./src/config/kvStore');
 const { ipFilter } = require('./src/middleware/ipFilter');
 const {
@@ -20,6 +24,7 @@ const telegramService = require('./src/services/telegramService');
 const atomicTimeService = require('./src/services/atomicTimeService');
 const intelligenceService = require('./src/services/intelligenceService');
 const routes = require('./src/routes');
+const { createHub } = require('./hub');
 
 const app = express();
 
@@ -28,14 +33,24 @@ const app = express();
 // req.ip reflects the real client instead of the proxy address.
 app.set('trust proxy', 1);
 
+// Access log first, so hub requests are logged too.
+app.use(
+  morgan(config.isProduction ? 'combined' : 'dev', {
+    skip: (req) => req.path.startsWith('/assets/'),
+  }),
+);
+
+// The hub (analytics and future non-Keebus features) comes before the global
+// middleware and the IP filter: it brings its own CORS, body limits and
+// authentication, so beacons from outside never meet the IP whitelist.
+const hub = createHub({
+  getClient,
+  extraCorsOrigins: config.security.corsOrigins,
+});
+app.use(hub.router);
+
 // Global Middlewares
 const allowedOrigins = new Set(config.security.corsOrigins);
-// Analytics beacons run in the browser on those sites and need a CORS grant.
-for (const site of config.security.analyticsAllowedSites) {
-  if (!site || site.includes('://')) continue;
-  allowedOrigins.add(`https://${site}`);
-  allowedOrigins.add(`http://${site}`);
-}
 
 app.use(
   cors({
@@ -52,11 +67,6 @@ app.use(
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-app.use(
-  morgan(config.isProduction ? 'combined' : 'dev', {
-    skip: (req) => req.path.startsWith('/assets/'),
-  }),
-);
 
 // Extra diagnostics next to morgan for order lookups. Must not mutate the
 // payload — Stops.js walks the full array from /api/readOrders.
@@ -184,6 +194,7 @@ async function startServer() {
   // Initialize dependencies only after this process owns its HTTP port.
   await initDatabase();
   await ensureKvIndexes();
+  await hub.init();
   telegramService.initTelegram();
   await atomicTimeService.checkAtomic();
   intelligenceService.maybeStartIntelligencePolling();

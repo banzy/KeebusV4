@@ -29,22 +29,6 @@ async function connectMain() {
     const safeUrl = url.includes('@') ? url.substring(url.indexOf('@') + 1) : url;
     console.log(chalk.keyword('lime')(`MongoDB connected to: ${safeUrl}`));
 
-    // Ensure analytics indexes
-    try {
-      await mainDb.collection('analytics_visits').createIndex(
-        { site: 1, page: 1, createdAt: -1 },
-      );
-      await mainDb.collection('analytics_downloads').createIndex(
-        { site: 1, page: 1, fileName: 1, createdAt: -1 },
-      );
-      await mainDb.collection('analytics_counters').createIndex(
-        { site: 1 },
-        { unique: true },
-      );
-    } catch (idxErr) {
-      console.warn('Analytics indexing warning:', idxErr.message);
-    }
-
     return mainDb;
   } catch (err) {
     console.error(chalk.red('MongoDB Main connection FAILED:'), err.message);
@@ -88,6 +72,12 @@ function getDb() {
   return mainDb;
 }
 
+// The shared MongoDB connection, for code that uses other databases on the
+// same server (the hub). Null until connected.
+function getClient() {
+  return mainClient;
+}
+
 function getBackupDb() {
   return backupDb;
 }
@@ -112,6 +102,7 @@ async function closeDatabase() {
 module.exports = {
   initDatabase,
   getDb,
+  getClient,
   getBackupDb,
   isConnected,
   closeDatabase,

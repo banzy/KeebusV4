@@ -94,10 +94,6 @@ const config = {
     cryptrSecret: process.env.CRYPTR_SECRET || '0',
     apiAuth: process.env.API_AUTH || '0',
     apiAuthKey: process.env.API_AUTH_KEY || '',
-    analyticsSecret: process.env.ANALYTICS_SECRET || '',
-    analyticsAllowedSites: parseArray(process.env.ANALYTICS_ALLOWED_SITES, [
-      'mysite',
-    ]),
     // Browser callers. Same-origin traffic and non-browser clients send no
     // Origin and stay allowed. Override the whole list with CORS_ORIGINS.
     corsOrigins: parseArray(process.env.CORS_ORIGINS, defaultCorsOrigins),

@@ -15,7 +15,7 @@ const {
   notFoundHandler,
   globalErrorHandler,
 } = require('./src/middleware/errorHandler');
-const { initSockets } = require('./src/sockets');
+const { initSockets, getIo } = require('./src/sockets');
 const telegramService = require('./src/services/telegramService');
 const atomicTimeService = require('./src/services/atomicTimeService');
 const intelligenceService = require('./src/services/intelligenceService');
@@ -195,24 +195,44 @@ async function startServer() {
       console.error('Scheduled atomic-time check failed:', err.message);
     });
   });
-  // Weekly Monday 04:00 — self-restart (process manager is expected to relaunch).
+  // Graceful Shutdown. Keep the force timer below PM2's kill_timeout.
+  let shuttingDown = false;
+  const shutdown = async (reason) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    console.log(
+      chalk.yellow(`\nReceived ${reason}. Shutting down gracefully...`),
+    );
+
+    const forceExit = setTimeout(() => {
+      console.error(chalk.red('Graceful shutdown timed out. Forcing exit.'));
+      process.exit(1);
+    }, 8000);
+    forceExit.unref();
+
+    try {
+      // Socket.IO clients stay connected, so server.close() alone never finishes.
+      await new Promise((resolve, reject) => {
+        const io = getIo();
+        const done = (err) => (err ? reject(err) : resolve());
+        if (io) io.close(done);
+        else server.close(done);
+      });
+      console.log('HTTP server closed.');
+      await closeDatabase();
+      console.log('Database connections closed. Process exiting.');
+      process.exit(0);
+    } catch (err) {
+      console.error(chalk.red('Shutdown error:'), err.message);
+      process.exit(1);
+    }
+  };
+
+  // Weekly Monday 04:00 — self-restart (PM2 relaunches on exit).
   cron.schedule('0 4 * * 1', () => {
     console.log(chalk.yellow('Scheduled weekly reboot...'));
-    process.exit(0);
+    shutdown('weekly reboot');
   });
-
-  // Graceful Shutdown
-  const shutdown = async (signal) => {
-    console.log(
-      chalk.yellow(`\nReceived ${signal}. Shutting down gracefully...`),
-    );
-    server.close(() => {
-      console.log('HTTP server closed.');
-    });
-    await closeDatabase();
-    console.log('Database connections closed. Process exiting.');
-    process.exit(0);
-  };
 
   process.on('SIGTERM', () => shutdown('SIGTERM'));
   process.on('SIGINT', () => shutdown('SIGINT'));

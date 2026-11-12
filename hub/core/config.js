@@ -1,0 +1,28 @@
+'use strict';
+
+// All hub settings in one place. The hub reads the environment directly and
+// never imports Keebus code (src/, intelligence/); see hub/boundaries.test.js.
+// Variable names for analytics are unchanged so existing .env files keep working.
+
+require('dotenv').config({ quiet: true });
+
+const list = (value, fallback = []) =>
+  value
+    ? String(value).split(',').map((s) => s.trim()).filter(Boolean)
+    : fallback;
+
+function loadConfig(env = process.env) {
+  return {
+    // Kill switch: HUB_ENABLED=false mounts nothing and starts nothing.
+    enabled: String(env.HUB_ENABLED === undefined ? 'true' : env.HUB_ENABLED).toLowerCase() !== 'false',
+    // The hub database lives on the same MongoDB server as the Keebus one.
+    dbName: env.HUB_DB_NAME || 'hub',
+    apiAuth: env.API_AUTH || '0',
+    analytics: {
+      secret: env.ANALYTICS_SECRET || '',
+      allowedSites: list(env.ANALYTICS_ALLOWED_SITES, ['mysite']),
+    },
+  };
+}
+
+module.exports = { loadConfig };

@@ -15,7 +15,7 @@ const fs = require('fs');
 const path = require('path');
 
 const ROOT = path.resolve(__dirname, '..');
-const TEST_DIRS = ['intelligence'];
+const TEST_DIRS = ['intelligence', 'hub'];
 
 function findTests(dir, acc) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {

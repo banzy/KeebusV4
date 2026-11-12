@@ -86,10 +86,7 @@ const visit = { type: 'visit', site: 'mysite', page: '/home' };
     });
     assert.strictEqual(res.status, 200);
     const body = await res.json();
-    // KNOWN BUG (pinned, not fixed by the move): mongodb 5.x returns a
-    // ModifyResult from findOneAndUpdate, so the response always reports 0.
-    // The counters in the database are right. Fix: includeResultMetadata:false.
-    assert.deepStrictEqual(body, { ok: true, type: 'visit', site: 'mysite', page: '/home', visits: 0, downloads: 0 });
+    assert.deepStrictEqual(body, { ok: true, type: 'visit', site: 'mysite', page: '/home', visits: 1, downloads: 0 });
 
     const stored = db.rows('analytics_visits');
     assert.strictEqual(stored.length, 1);
@@ -106,7 +103,10 @@ const visit = { type: 'visit', site: 'mysite', page: '/home' };
 
     const dl = await track(base, { type: 'download', site: 'mysite', page: '/dl', fileName: 'a.pdf' });
     assert.strictEqual(dl.status, 200);
-    assert.strictEqual((await dl.json()).fileName, 'a.pdf');
+    const dlBody = await dl.json();
+    assert.strictEqual(dlBody.fileName, 'a.pdf');
+    assert.strictEqual(dlBody.visits, 1);
+    assert.strictEqual(dlBody.downloads, 1);
     assert.strictEqual(db.rows('analytics_downloads')[0].fileName, 'a.pdf');
     assert.strictEqual(db.rows('analytics_counters')[0].downloads, 1);
     assert.strictEqual(db.rows('analytics_counters')[0].visits, 1);
@@ -140,10 +140,10 @@ const visit = { type: 'visit', site: 'mysite', page: '/home' };
     db.rows('analytics_counters').push({ site: 'mysite', visits: 3, downloads: 1 });
     db.rows('analytics_counters').push({ site: 'othersite', visits: 1, downloads: 0 });
 
-    // auth failures answer 200 with an error body
+    // auth failures answer 401 with an error body
     for (const auth of [null, 'wrong']) {
       const res = await stats(base, '', auth);
-      assert.strictEqual(res.status, 200);
+      assert.strictEqual(res.status, 401);
       assert.deepStrictEqual(await res.json(), { error: 'missing headers' });
     }
 
@@ -155,6 +155,14 @@ const visit = { type: 'visit', site: 'mysite', page: '/home' };
     ]);
     res = await stats(base, '?site=othersite');
     assert.strictEqual((await res.json()).length, 1);
+    // an event for a site with no counter row does not appear in the summary
+    db.rows('analytics_visits').push({ site: 'ghost', page: '/', ip: '7.7.7.7', createdAt: new Date() });
+    assert.deepStrictEqual((await (await stats(base)).json()).map((r) => r.site), ['mysite', 'othersite']);
+    db.rows('analytics_visits').pop();
+    // IP lists come back sorted
+    db.rows('analytics_visits').push({ site: 'mysite', page: '/x', ip: '0.0.0.9', createdAt: new Date() });
+    assert.deepStrictEqual((await (await stats(base, '?site=mysite')).json())[0].visitIps, ['0.0.0.9', '1.1.1.1', '2.2.2.2']);
+    db.rows('analytics_visits').pop();
 
     // filtered: grouped per page, biggest first, visits and downloads together
     res = await stats(base, '?site=mysite');
@@ -185,6 +193,7 @@ const visit = { type: 'visit', site: 'mysite', page: '/home' };
     res = await stats(base);
     assert.strictEqual(res.status, 503);
     res = await stats(base, '', 'wrong'); // auth is checked first
+    assert.strictEqual(res.status, 401);
     assert.deepStrictEqual(await res.json(), { error: 'missing headers' });
   });
 

@@ -11,6 +11,11 @@ const list = (value, fallback = []) =>
     ? String(value).split(',').map((s) => s.trim()).filter(Boolean)
     : fallback;
 
+const positiveInt = (value) => {
+  const n = parseInt(value, 10);
+  return Number.isFinite(n) && n > 0 ? n : null;
+};
+
 function loadConfig(env = process.env) {
   return {
     // Kill switch: HUB_ENABLED=false mounts nothing and starts nothing.
@@ -21,6 +26,9 @@ function loadConfig(env = process.env) {
     analytics: {
       secret: env.ANALYTICS_SECRET || '',
       allowedSites: list(env.ANALYTICS_ALLOWED_SITES, ['mysite']),
+      // Days to keep individual visit/download events (they hold visitor IPs).
+      // Unset = keep forever. The per-site counters are never expired.
+      retentionDays: positiveInt(env.ANALYTICS_RETENTION_DAYS),
     },
   };
 }

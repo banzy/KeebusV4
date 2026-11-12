@@ -5,7 +5,7 @@
 // findOneAndUpdate resolves to a ModifyResult ({ value, ok }), not the document.
 //
 // Supported: insertOne, createIndex (no-op), findOneAndUpdate ($inc,
-// $setOnInsert, $set, upsert), updateOne, bulkWrite (updateOne ops),
+// $setOnInsert, $set, upsert, includeResultMetadata), updateOne, bulkWrite (updateOne ops),
 // find().sort() with toArray or async iteration and an optional
 // projection, distinct, aggregate([$match, $group {$sum,$addToSet}, $sort]),
 // countDocuments. Filters: equality plus $ne, $gte, $lte.
@@ -85,7 +85,9 @@ function createCollection(rows) {
     async findOneAndUpdate(filter, update, options = {}) {
       await this.updateOne(filter, update, options);
       const doc = rows.find((row) => matches(row, filter));
-      return { value: doc ? clone(doc) : null, ok: 1 };
+      const value = doc ? clone(doc) : null;
+      // mongodb 5.x: ModifyResult unless includeResultMetadata is false.
+      return options.includeResultMetadata === false ? value : { value, ok: 1 };
     },
     find(filter = {}, options = {}) {
       let list = rows.filter((row) => matches(row, filter));
@@ -124,8 +126,12 @@ function createCollection(rows) {
               const groups = new Map();
               const { _id: idSpec, ...accumulators } = stage.$group;
               for (const row of list) {
-                const id = {};
-                for (const [k, ref] of Object.entries(idSpec)) id[k] = row[ref.slice(1)];
+                let id;
+                if (typeof idSpec === 'string') id = row[idSpec.slice(1)];
+                else {
+                  id = {};
+                  for (const [k, ref] of Object.entries(idSpec)) id[k] = row[ref.slice(1)];
+                }
                 const key = JSON.stringify(id);
                 if (!groups.has(key)) groups.set(key, { _id: id });
                 const group = groups.get(key);

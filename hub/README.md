@@ -46,3 +46,8 @@ Moving the existing data from the `keebus` database to `hub`:
 3. Run `--apply` again to copy what the old code recorded before the restart.
    Repeat runs are safe and copy nothing new.
 4. Once stats look right, drop the old `analytics_*` collections from `keebus`.
+
+Optional: `ANALYTICS_RETENTION_DAYS=<n>` expires individual visit and download
+events (they hold visitor IPs) after n days with a TTL index. Unset means keep
+everything. The per-site counters are never expired. To stop expiry later, drop
+the `createdAt_ttl` index by hand.

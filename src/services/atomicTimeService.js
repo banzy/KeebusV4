@@ -52,10 +52,14 @@ const atomicTimeService = {
       if (forceAtomic || !lastAtmClockupd || diffMins > 1380) {
         const atmData = await this.fetchAtomicTime();
         if (atmData) {
-          currentDST = atmData.dst || false;
-          await setAsync('lastAtmClockupd', Date.now());
-          await setAsync('DST', String(currentDST));
+          currentDST = Boolean(atmData.dst);
+        } else {
+          // WorldTimeAPI is often down. CET/CEST (Europe/Paris) matches the 3600/7200 offsets.
+          currentDST = moment.tz('Europe/Paris').isDST();
+          console.warn(`WorldTimeAPI unavailable, Europe/Paris DST fallback: ${currentDST}`);
         }
+        await setAsync('lastAtmClockupd', Date.now());
+        await setAsync('DST', String(currentDST));
       }
     } catch (err) {
       console.error('checkAtomic error:', err.message);

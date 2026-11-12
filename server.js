@@ -29,12 +29,31 @@ const app = express();
 app.set('trust proxy', 1);
 
 // Global Middlewares
-app.use(cors());
+const allowedOrigins = new Set(config.security.corsOrigins);
+// Analytics beacons run in the browser on those sites and need a CORS grant.
+for (const site of config.security.analyticsAllowedSites) {
+  if (!site || site.includes('://')) continue;
+  allowedOrigins.add(`https://${site}`);
+  allowedOrigins.add(`http://${site}`);
+}
+
+app.use(
+  cors({
+    origin(origin, callback) {
+      // No Origin: same-origin navigation, curl, and server-to-server calls.
+      if (!origin || allowedOrigins.has(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
+  }),
+);
 app.use(compression());
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 app.use(
-  morgan('dev', {
+  morgan(config.isProduction ? 'combined' : 'dev', {
     skip: (req) => req.path.startsWith('/assets/'),
   }),
 );

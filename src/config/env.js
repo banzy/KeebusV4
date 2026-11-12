@@ -36,6 +36,16 @@ if (apiPort === dbwriterPort) {
   );
 }
 
+const defaultCorsOrigins = [
+  'https://keebus.pro',
+  'https://www.keebus.pro',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:5173',
+  'http://172.26.0.62:2001',
+];
+
 const defaultWhiteIPs = [
   '146.70.129.20',
   '185.209.193.2',
@@ -88,6 +98,9 @@ const config = {
     analyticsAllowedSites: parseArray(process.env.ANALYTICS_ALLOWED_SITES, [
       'mysite',
     ]),
+    // Browser callers. Same-origin traffic and non-browser clients send no
+    // Origin and stay allowed. Override the whole list with CORS_ORIGINS.
+    corsOrigins: parseArray(process.env.CORS_ORIGINS, defaultCorsOrigins),
     whiteIPs: parseArray(process.env.WHITE_IPS, defaultWhiteIPs),
     rangeIp: process.env.RANGE_IP || '109.81.',
     rangeIpTemp: process.env.RANGE_IP_TEMP || '147.161.',

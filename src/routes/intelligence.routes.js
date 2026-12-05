@@ -9,6 +9,20 @@ const {
 
 const router = express.Router();
 
+// Bounded deterministic questions for the master user; no model or writes.
+router.post('/api/intelligence/master/questions', async (req, res) => {
+  try {
+    if (!(await intelligenceMasterRequestAuthorized(req))) return res.status(401).json({ error: 'unauthorized' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'database unavailable' });
+    const { answerQuestion } = require('../../intelligence/facts/questions');
+    return res.json(await answerQuestion(db, req.body));
+  } catch (error) {
+    console.error('Intelligence question failed:', error.message);
+    return res.status(error.statusCode || 500).json({ error: error.statusCode === 400 ? error.message : 'question failed' });
+  }
+});
+
 // GET /api/intelligence/status
 router.get('/api/intelligence/status', (req, res) => {
   let polling;

@@ -128,7 +128,7 @@ router.post('/SAP_crea_ticket', async (req, res) => {
       dap.kisdd = incid.createdObject.kisdd;
       dap.pernr = incid.createdObject.pernr;
       dap.posnr = incid.createdObject.posnr;
-      await sapService.updateStopSapStatus(stopSelect, {
+      const statusWrite = await sapService.updateStopSapStatus(stopSelect, {
         kisdd: dap.kisdd,
         pernr: dap.pernr,
         posnr: dap.posnr,
@@ -139,11 +139,8 @@ router.post('/SAP_crea_ticket', async (req, res) => {
         sapStopKey: sapTrace.stopKey,
         sapUpdatedAt: Date.now(),
       });
-      intelligenceService.processIntelligenceRecord('processStopEvent', {
-        ...dap,
-        line: body.line,
-        from: body.tmstart,
-        to: body.tmend,
+      if (statusWrite.ok) intelligenceService.processIntelligenceRecord('processStopEvent', {
+        ...pendingStop, ...dap, sapStatus: 'created',
       });
     } else {
       // Retry on format/tmstart mismatch
@@ -158,7 +155,7 @@ router.post('/SAP_crea_ticket', async (req, res) => {
           dap.kisdd = incidRepetition.createdObject.kisdd;
           dap.pernr = incidRepetition.createdObject.pernr;
           dap.posnr = incidRepetition.createdObject.posnr;
-          await sapService.updateStopSapStatus(stopSelect, {
+          const statusWrite = await sapService.updateStopSapStatus(stopSelect, {
             kisdd: dap.kisdd,
             pernr: dap.pernr,
             posnr: dap.posnr,
@@ -169,17 +166,24 @@ router.post('/SAP_crea_ticket', async (req, res) => {
             sapStopKey: sapTrace.stopKey,
             sapUpdatedAt: Date.now(),
           });
+          if (statusWrite.ok) intelligenceService.processIntelligenceRecord('processStopEvent', {
+            ...pendingStop, ...dap, sapStatus: 'created',
+          });
         }
       }
 
       if (incid.ok !== 'X') {
-        await sapService.updateStopSapStatus(stopSelect, {
-          sapStatus: incid.sapStatus || 'failed',
+        const finalStatus = incid.sapStatus || 'failed';
+        const statusWrite = await sapService.updateStopSapStatus(stopSelect, {
+          sapStatus: finalStatus,
           sapError: incid.error || incid.errorInfo || true,
           sapRequestId: sapTrace.requestId,
           sapIdempotencyKey: sapTrace.idempotencyKey,
           sapStopKey: sapTrace.stopKey,
           sapUpdatedAt: Date.now(),
+        });
+        if (statusWrite.ok) intelligenceService.processIntelligenceRecord('processStopEvent', {
+          ...pendingStop, sapStatus: finalStatus,
         });
       }
     }

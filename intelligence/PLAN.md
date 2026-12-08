@@ -1,5 +1,7 @@
 # Keebus intelligence layer — plan
 
+The next frontend and AI API work is specified in [AI_TEST_PAGE_PLAN.md](./AI_TEST_PAGE_PLAN.md) (2026-12-07). That phased plan adds production safeguards and preserves the existing deterministic question endpoint; it does not authorize deployment.
+
 Reviewed 2026-12-03. Phase 1 is implemented. Production deployment and validation are not established by this local review; the earlier deployment statement below is historical.
 
 

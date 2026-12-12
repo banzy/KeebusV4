@@ -117,6 +117,9 @@ const config = {
   },
 
   telegram: {
+    // Local .env sets TELEGRAM_ENABLED=false so localhost does not fight
+    // production for the same bot poller (409 Conflict).
+    enabled: parseBool(process.env.TELEGRAM_ENABLED, true),
     token: process.env.TELEGRAM_TOKEN || '',
     cryptoToken: process.env.TELEGRAM_CRYPTO_TOKEN || '',
     groupId: process.env.TELEGRAM_GROUP_ID || '-1001417099841',
@@ -147,6 +150,15 @@ const config = {
       process.env.INTELLIGENCE_POLL_INTERVAL_MS,
       10000,
     ),
+  },
+
+  productionQuestions: {
+    enabled: parseBool(process.env.INTELLIGENCE_AI_ENABLED, false),
+    provider: process.env.INTELLIGENCE_AI_PROVIDER || 'openai',
+    model: process.env.INTELLIGENCE_AI_MODEL || 'gpt-4.1-mini',
+    apiKey: (process.env.INTELLIGENCE_AI_PROVIDER || 'openai') === 'anthropic'
+      ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY,
+    timezone: process.env.FACTORY_TIMEZONE || 'Europe/Madrid',
   },
 
   misc: {

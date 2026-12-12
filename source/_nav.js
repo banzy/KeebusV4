@@ -87,6 +87,10 @@ if (user.token && user.company==='010' && parseInt(user.role)===0) {
   items.push(stops[0])
 }
 
+if (user && user.token && (user.role === 0 || user.role === '0')) {
+  items.push({ name: 'Production questions', url: '/intelligence', icon: 'icon-speech' });
+}
+
 items.push({ title: true, name: '_________'}, {
     name: 'exit',
     url: Config.localhost + '/login',

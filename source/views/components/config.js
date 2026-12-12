@@ -60,9 +60,10 @@ if (window.location.href.indexOf('172.26.0.62') !== -1) {
 // }
 
 // // OK for using real server
-if (window.location.href.indexOf('localhost') !== -1) {
-  Config.serverURL = 'https://keebus.pro';
-  Config.socketURL = 'https://keebus.pro';
+if (['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+  Config.serverURL = import.meta.env.VITE_API_URL || `${window.location.protocol}//${window.location.hostname}:3000`;
+  Config.socketURL = Config.serverURL;
+  Config.localhost = window.location.origin;
   Config.IS_LOCAL_HOST = true;
 }
 

@@ -22,7 +22,14 @@ async function run() {
   }
   assert.throws(() => createProvider({ provider: 'other', model: 'x', apiKey: 'x' }), /Unsupported/);
   const failing = createProvider({ provider: 'openai', model: 'x', apiKey: 'secret', transport: { post: async () => { throw new Error('secret'); } } });
-  await assert.rejects(failing.generate({ system: '', input: '' }), error => error.message === 'AI provider request failed');
+  await assert.rejects(failing.generate({ system: '', input: '' }), error => error.message === 'AI provider request failed: connection failed');
+  let reasoningBody;
+  const reasoning = createProvider({ provider: 'openai', model: 'gpt-5-mini', apiKey: 'secret', transport: { post: async (_url, body) => {
+    reasoningBody = body; return { data: { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: '{}' }] }] } };
+  } } });
+  await reasoning.generate({ system: 'rules', input: 'question' });
+  assert.deepStrictEqual(reasoningBody.reasoning, { effort: 'minimal' });
+  assert.equal(reasoningBody.max_output_tokens, 2048);
   const incomplete = createProvider({ provider: 'anthropic', model: 'x', apiKey: 'x', transport: { post: async () => ({ data: { stop_reason: 'max_tokens', content: [] } }) } });
   await assert.rejects(incomplete.generate({ system: '', input: '' }), /incomplete/);
 }

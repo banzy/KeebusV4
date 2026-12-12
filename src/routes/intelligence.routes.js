@@ -5,9 +5,33 @@ const intelligenceService = require('../services/intelligenceService');
 const {
   intelligenceRequestAuthorized,
   intelligenceMasterRequestAuthorized,
+  productionQuestionsUser,
 } = require('../middleware/auth');
 
 const router = express.Router();
+
+router.get('/api/intelligence/master/assistant', async (req, res) => {
+  try {
+    if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });
+    res.set('Cache-Control', 'no-store');
+    return res.json(await intelligenceService.questionCapabilities());
+  } catch (_) { return res.status(503).json({ error: 'Production data is unavailable.' }); }
+});
+
+router.post('/api/intelligence/master/assistant', async (req, res) => {
+  const controller = new AbortController();
+  const disconnect = () => { if (!res.writableEnded) controller.abort(); };
+  res.on('close', disconnect);
+  try {
+    const user = await productionQuestionsUser(req);
+    if (!user) return res.status(401).json({ error: 'unauthorized' });
+    res.set('Cache-Control', 'no-store');
+    return res.json(await intelligenceService.askProduction(req.body, String(user.name || user.id || 'role0'), controller.signal));
+  } catch (error) {
+    const status = error.statusCode || 503;
+    return res.status(status).json({ error: error.statusCode ? error.message : 'Production questions are temporarily unavailable.' });
+  } finally { res.removeListener('close', disconnect); }
+});
 
 // Bounded deterministic questions for the master user; no model or writes.
 router.post('/api/intelligence/master/questions', async (req, res) => {

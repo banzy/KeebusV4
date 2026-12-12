@@ -38,3 +38,26 @@ An unknown counter interval (missing value, reset, or data gap over 90 seconds)
 has no derived production count or speed. Flat valid counter intervals are
 observations, not a definitive stop reason. Any reason attribution must come
 from stop records and an explicit overlap policy.
+
+## Production questions
+
+Authenticated users with role 0 can open **Production questions** in the navigation. The
+page asks an AI provider to interpret a question, then computes the answer from
+local `intel_segments` and `intel_stop_reports`; it does not send production
+records or operator messages to the provider. The provider receives the question,
+selected line, timezone, previous question context, and line/date availability.
+Supported questions cover output, running speed, downtime, reported reasons, and
+comparisons over up to seven days. Reports overlapping a stop are reported
+associations, not proof of root cause. Missing and overlapping data are flagged.
+
+Set `INTELLIGENCE_AI_ENABLED=true`, `OPENAI_API_KEY`, and optionally
+`INTELLIGENCE_AI_MODEL` (default `gpt-4.1-mini`). Alternatively set
+`INTELLIGENCE_AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and an appropriate
+`INTELLIGENCE_AI_MODEL`. `FACTORY_TIMEZONE` defaults to `Europe/Madrid` and must
+be checked against the factory. The independent `kv_store` key
+`intelligence:ai:enabled` can be set to `false` to stop new questions. The
+local frontend points to the local API on port 3000; `VITE_API_URL` overrides it.
+Restart the API after changing environment settings. The existing engine flag
+is independent; the question page can read synchronized facts while ingestion
+is disabled. Imported facts can contain historical errors and require separate
+reconciliation; fixing the engine does not rewrite existing data.

@@ -10,6 +10,21 @@ const { getDb } = require('../config/database');
 let intelligenceModules = null;
 let factDoor = null;
 let startRetry = null;
+let conversation = null;
+
+function getConversation() {
+  if (!conversation) {
+    const { createConversation } = require('../../intelligence/facts/conversation');
+    conversation = createConversation({ getDb, settings: () => config.productionQuestions,
+      readSwitch: async () => {
+        const db = getDb();
+        if (!db) throw new Error('Production database unavailable');
+        const row = await db.collection('kv_store').findOne({ key: 'intelligence:ai:enabled' }, { maxTimeMS: 1000 });
+        return row && (!row.expiresAt || new Date(row.expiresAt) > new Date()) ? row.value : null;
+      } });
+  }
+  return conversation;
+}
 
 function loadIntelligenceModules() {
   if (!intelligenceModules) {
@@ -66,6 +81,8 @@ function scheduleStartRetry(delayMs) {
 
 const intelligenceService = {
   loadIntelligenceModules,
+  questionCapabilities: () => getConversation().capabilities(),
+  askProduction: (input, identity, signal) => getConversation().ask(input, identity, signal),
 
   // Kept for the status route: truthy once the engine is running.
   getPoller: () => {

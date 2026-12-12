@@ -81,6 +81,11 @@ async function intelligenceMasterRequestAuthorized(req) {
   }
 }
 
+async function productionQuestionsUser(req) {
+  const user = await isAuthorizedPromise(req);
+  return user && (user.role === 0 || user.role === '0') ? user : null;
+}
+
 module.exports = {
   verifyJwtToken,
   isAuthorizedPromise,
@@ -88,4 +93,5 @@ module.exports = {
   requireApiAuth,
   intelligenceRequestAuthorized,
   intelligenceMasterRequestAuthorized,
+  productionQuestionsUser,
 };

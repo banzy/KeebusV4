@@ -7,6 +7,7 @@ const Forms = React.lazy(() => import('./views/Forms'));
 //const Power = React.lazy(() => import('./views/Power'));
 const Setup = React.lazy(() => import('./views/Setup'));
 const Settings = React.lazy(() => import('./views/Settings'));
+const Intelligence = React.lazy(() => import('./views/Intelligence/Intelligence'));
 const Sim = React.lazy(() => import('./views/Sim'));
 const Api = React.lazy(() => import('./views/Api'));
 const Dashboard = React.lazy(() => import('./views/Dashboard'));
@@ -19,6 +20,7 @@ const Units = React.lazy(() => import('./views/Units'));
 // https://github.com/ReactTraining/react-router/tree/master/packages/react-router-config
 
 export default [
+  { path: '/intelligence', name: 'Production questions', component: Intelligence },
   { path: '/dashboard', name: 'Dashboard', component: Dashboard },
   { path: '/forms', name: 'Forms', component: Forms },
   { path: '/settings', name: 'Settings', component: Settings },

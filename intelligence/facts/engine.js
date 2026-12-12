@@ -47,6 +47,8 @@ function pickSegment(doc) {
     _id: doc._id,
     slot: new Date(doc.slot).getTime(),
     state: doc.state,
+    orderRef: doc.orderRef,
+    orderStatus: doc.orderStatus,
     end: new Date(doc.end).getTime(),
     lastRawId: doc.lastRawId
   };
@@ -137,9 +139,14 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
       const samples = piece.last ? 1 : 0;
       const resets = piece.last && interval.reset ? 1 : 0;
       const open = state.segment;
+      // A reading may have committed only its first slot before a crash.
+      // Skip committed pieces, not the whole reading.
+      if (open && sameId(open.lastRawId, curId) && open.end >= piece.end.getTime()) continue;
       const extendable = index === 0 && open &&
         open.slot === piece.slot.getTime() &&
         open.state === interval.state &&
+        open.orderRef === order.orderRef &&
+        open.orderStatus === order.orderStatus &&
         open.end === piece.start.getTime() &&
         sameId(open.lastRawId, prevId);
 
@@ -199,6 +206,8 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
         _id: id,
         slot: piece.slot.getTime(),
         state: interval.state,
+        orderRef: order.orderRef,
+        orderStatus: order.orderStatus,
         end: piece.end.getTime(),
         lastRawId: curId
       };
@@ -397,7 +406,8 @@ function createFactEngine({ db, config, mappings = DEVICE_METADATA, now = () => 
       // The newest segment of a line is its high-water mark: a reading at or
       // before it was already applied (checkpoint behind after a crash).
       const state = await lineState(mapping.line);
-      if (state.segment && state.segment.lastRawId && !idAfter(doc._id, state.segment.lastRawId)) {
+      if (state.segment && state.segment.lastRawId && !idAfter(doc._id, state.segment.lastRawId) &&
+          (!sameId(doc._id, state.segment.lastRawId) || state.segment.end >= time.getTime())) {
         stats.alreadyApplied += 1;
         continue;
       }

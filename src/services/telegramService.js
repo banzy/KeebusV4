@@ -8,6 +8,11 @@ let botCrt = null;
 function initTelegram() {
   if (bot) return bot;
 
+  if (!config.telegram.enabled) {
+    console.log(chalk.yellow('Telegram bot skipped (TELEGRAM_ENABLED=false).'));
+    return null;
+  }
+
   try {
     if (config.telegram.token) {
       bot = new TelegramBot(config.telegram.token, { polling: true });

@@ -22,7 +22,7 @@ function createProvider({ provider, apiKey, model, transport = axios }) {
       const body = openai
         ? { model, instructions: system, input, max_output_tokens: 2048, store: false,
           ...(/^gpt-5(?:-mini|-nano)?(?:-\d{4}-\d{2}-\d{2})?$/.test(model) ? { reasoning: { effort: 'minimal' } } : {}) }
-        : { model, system, messages: [{ role: 'user', content: input }], max_tokens: 512 };
+        : { model, system, messages: [{ role: 'user', content: input }], max_tokens: 2048 };
       // Do not leak provider error bodies or request headers to callers/logs.
       let data;
       try {

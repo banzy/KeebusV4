@@ -13,6 +13,13 @@ async function run() {
   const production = await answerQuestion(dbWith(rows), { question: 'production', line: 'B13', from, to });
   assert.match(production.answer, /200 running units/);
   assert.equal(production.evidence.unitsComplete, true);
+  const offset = await answerQuestion(dbWith(rows), { question: 'production', line: 'B13',
+    from: '2026-12-03T01:00:00+01:00', to: '2026-12-03T01:05:00+01:00' });
+  assert.equal(offset.answer, production.answer);
+  const unknown = await answerQuestion(dbWith([{ ...rows[0], state: 'UNKNOWN', units: null }]),
+    { question: 'production', line: 'B13', from, to });
+  assert.equal(unknown.evidence.unitsComplete, false);
+  assert.match(unknown.answer, /unknown/);
   const mixed = [
     { start: new Date('2026-12-03T00:00:00Z'), end: new Date('2026-12-03T00:02:00Z'), state: 'RUNNING', units: 80 },
     { start: new Date('2026-12-03T00:02:00Z'), end: new Date('2026-12-03T00:04:00Z'), state: 'STOPPED', units: 0 },
@@ -29,6 +36,8 @@ async function run() {
   const missing = await answerQuestion(dbWith(mixed.slice(0, 1)), { question: 'overview', line: 'B13', from, to });
   assert.equal(missing.evidence.missingSeconds, 180);
   const overlap = await answerQuestion(dbWith([mixed[0], mixed[0]]), { question: 'overview', line: 'B13', from, to });
+  assert.match(overlap.answer, /Overlapping facts/);
+  assert.doesNotMatch(overlap.answer, /160 recorded units/);
   assert.equal(overlap.evidence.overlapSeconds, 120);
   assert.equal(overlap.evidence.unitsComplete, false);
   const partial = await answerQuestion(dbWith(mixed), { question: 'production', line: 'B13', from: '2026-12-03T00:01:00Z', to });

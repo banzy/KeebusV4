@@ -153,6 +153,7 @@ const config = {
   },
 
   productionQuestions: {
+    shareOrderMetadata: parseBool(process.env.INTELLIGENCE_AI_SHARE_ORDER_METADATA, false),
     enabled: parseBool(process.env.INTELLIGENCE_AI_ENABLED, false),
     provider: process.env.INTELLIGENCE_AI_PROVIDER || 'openai',
     model: process.env.INTELLIGENCE_AI_MODEL || 'gpt-4.1-mini',

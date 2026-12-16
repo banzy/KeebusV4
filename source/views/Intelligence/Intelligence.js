@@ -31,6 +31,19 @@ function Evidence({ row, timezone, operation = 'overview' }) {
       <span>{format(m.gapMinutes)} min reporting gaps</span>
       <span>{format(m.unexplainedStopMinutes)} min unexplained stops</span>
     </div>
+    {row.operationalContext?.length > 0 && <details><summary>Recorded operational context</summary>
+      <p>User-provided context stored locally. It has not been independently verified and is not sent to the AI provider.</p>
+      {row.operationalContext.map(note => <article key={note._id}><p>{note.text}</p><small>{note.author} · applies {time(note.from, timezone)} – {time(note.to, timezone)}</small></article>)}
+      {row.contextTruncated && <p>Showing the latest 20 matching notes.</p>}
+    </details>}
+    {row.orders && <details open={operation === 'orders'}><summary>Production attributed to orders</summary>
+      <p>{format(row.orders.attributedMinutes)} minutes attributed · {format(row.orders.unassignedMinutes)} minutes without an order · {format(row.orders.missingMinutes)} minutes missing</p>
+      {row.orders.rows.length > 0 && <table><thead><tr><th>Order</th><th>Product</th><th>Recorded units</th><th>Running min</th><th>Stopped min</th><th>Units/min running</th></tr></thead>
+        <tbody>{row.orders.rows.map(o => <tr key={o.orderRef}><td>{o.orderRef}</td><td>{o.productName || o.productId || 'Unknown'}</td>
+          <td>{format(o.recordedUnits)}{!o.attributedCountsComplete ? ' (partial)' : ''}</td><td>{format(o.runningMinutes)}</td><td>{format(o.stoppedMinutes)}</td><td>{format(o.runningUnitsPerMinute)}</td></tr>)}</tbody></table>}
+      {row.orders.truncated && <p>Showing the first 20 orders.</p>}
+      <p>{row.orders.limitation}</p>
+    </details>}
     {showStops && row.reasons.length > 0 && <div className="production-reasons"><h4>Reported stop reasons</h4>
       {row.reasons.map((reason, i) => <div key={`${reason.code}-${i}`}>
         <span>{reason.label}</span><strong>{format(reason.minutes)} min</strong>
@@ -56,6 +69,34 @@ function Evidence({ row, timezone, operation = 'overview' }) {
   </section>;
 }
 
+const metricLabels = { recordedUnits: 'Recorded output', runningMinutes: 'Running time', stoppedMinutes: 'Stopped time', runningUnitsPerMinute: 'Running speed' };
+function Result({ result }) {
+  if (result.status === 'clarification') return <article className="production-answer"><span className="production-eyebrow">A LITTLE MORE CONTEXT</span><p className="production-answer-text">{result.clarification}</p></article>;
+  const partial = result.evidence.some(r => !r.coverage.unitsComplete);
+  return <article className="production-answer">
+    <header className="result-heading"><div><span className="production-eyebrow">PRODUCTION INSIGHT</span><h2>{result.context.lines.join(' & ')} <span>· {result.context.operation}</span></h2></div>
+      <span className={`result-quality ${partial ? 'is-partial' : ''}`}>{partial ? 'Partial production counts' : 'Complete production counts'}</span></header>
+    <p className="result-period">{time(result.context.from, result.context.timezone)} — {time(result.context.to, result.context.timezone)} · {result.context.timezone}</p>
+    <div className="result-takeaway"><span className="production-eyebrow">AT A GLANCE</span><p>{result.answer}</p></div>
+    {result.evidence.map(row => <Evidence key={row.line} row={row} timezone={result.context.timezone} operation={result.context.operation} />)}
+    {result.baselines?.filter(b => Object.values(b.metrics).some(m => m.median !== null)).map(b => <section className="result-comparison" key={b.line}>
+      <h3>{b.line} compared with previous periods</h3><div className="comparison-legend"><span>● Current period</span><span>● Historical median</span></div>
+      <div className="comparison-grid">{Object.entries(b.metrics).filter(([, m]) => m.median !== null).map(([name, m]) => {
+        const scale = Math.max(m.current || 0, m.median, 1);
+        return <div className="comparison-card" key={name}><div className="comparison-title"><strong>{metricLabels[name]}</strong><span>{m.percentChange === null ? 'Not comparable' : `${m.percentChange > 0 ? '+' : ''}${format(m.percentChange)}%`}</span></div>
+          <div className="comparison-bar-row"><span>Current</span><div><i style={{ width: `${(m.current || 0) / scale * 100}%` }} /></div><b>{format(m.current)}</b></div>
+          <div className="comparison-bar-row historical"><span>Median</span><div><i style={{ width: `${m.median / scale * 100}%` }} /></div><b>{format(m.median)}</b></div>
+          <small>{m.samples} comparable periods · {name === 'runningUnitsPerMinute' ? 'units/min' : name === 'recordedUnits' ? 'units' : 'minutes'}</small></div>;
+      })}</div><p className="result-caveat">{b.limitation}</p></section>)}
+    {result.analysis && <section className="result-analysis"><span className="production-eyebrow">WHAT THIS MAY MEAN</span><h3>Analysis</h3><p>{result.analysis}</p><small>AI interpretation. Verify conclusions against the measured evidence.</small></section>}
+    {result.analysisStatus === 'unavailable' && <p className="production-notice">Analysis unavailable. Calculated evidence is shown above.</p>}
+    <details className="result-sources"><summary>Sources and previous periods · {(result.references?.length || 0) + result.evidence.length} evidence sets</summary>
+      {result.analysisSources?.length > 0 && <ul aria-label="Analysis sources">{result.analysisSources.map(s => <li key={s.id}>{s.line} · {time(s.from, result.context.timezone)} — {time(s.to, result.context.timezone)}</li>)}</ul>}
+      {result.references?.map(row => <Evidence key={`${row.line}-${row.from}`} row={row} timezone={result.context.timezone} />)}
+    </details><footer className="result-footer">{result.answerSource}</footer>
+  </article>;
+}
+
 export default function Intelligence() {
   let user = {};
   try { user = JSON.parse(sessionStorage.getItem('user')) || {}; } catch (_) { /* show access message */ }
@@ -69,6 +110,15 @@ export default function Intelligence() {
   const [context, setContext] = useState(() => readMemory(memoryKey).context || null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [discovery, setDiscovery] = useState(null);
+  const [discoveryBusy, setDiscoveryBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const [noteFrom, setNoteFrom] = useState('');
+  const [noteTo, setNoteTo] = useState('');
+  const [noteStatus, setNoteStatus] = useState('');
+  const [savingNote, setSavingNote] = useState(false);
+  const [storedNotes, setStoredNotes] = useState([]);
+  const [editingNote, setEditingNote] = useState(null);
   const request = useRef(null);
   const inFlight = useRef(false);
   const bottom = useRef(null);
@@ -105,7 +155,7 @@ export default function Intelligence() {
         ? { role: 'user', text: message.question.slice(0, 800) }
         : { role: 'assistant', text: (message.result.clarification || message.result.answer || '').slice(0, 800) });
       const { data } = await axios.post(endpoint, { question: text, line, timezone, context, history },
-        { headers, signal: controller.signal, timeout: 45000 });
+        { headers, signal: controller.signal, timeout: 75000 });
       setMessages(old => [...old, { result: data }]);
       if (data.context) setContext(data.context);
     } catch (e) {
@@ -115,6 +165,17 @@ export default function Intelligence() {
 
   if (!allowed) return <div className="production-assistant"><h1>Production questions</h1><p>Sign in with a role 0 account to use this page.</p></div>;
   const selectedData = capabilities?.data?.find(d => d.line === line);
+  async function discoverChanges() {
+    if (!selectedData?.to || discoveryBusy) return;
+    setDiscoveryBusy(true); setError('');
+    try {
+      const date = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(new Date(selectedData.to).getTime() - 1));
+      const lines = [line, ...(capabilities?.data || []).filter(d => d.line !== line && d.to).map(d => d.line)].slice(0, 4);
+      const { data } = await axios.post(`${Config.serverURL}/api/intelligence/master/discover`, { lines, date, timezone }, { headers, timeout: 60000 });
+      setDiscovery(data);
+    } catch (e) { setError(e.response?.data?.error || 'Unable to compare production periods.'); }
+    finally { setDiscoveryBusy(false); }
+  }
   const suggestedQuestions = [
     ['B13 output', 'How much did B13 produce on 11 December 2026?'],
     ['B13 stop reasons', 'Why did B13 stop on 11 December 2026?'],
@@ -134,7 +195,7 @@ export default function Intelligence() {
       </div>
     </header>
     <div className="production-context">
-      <label>Default line<select value={line} disabled={busy} onChange={e => { setLine(e.target.value); setContext(null); }}>
+      <label>Default line<select value={line} disabled={busy} onChange={e => { setLine(e.target.value); setContext(null); setEditingNote(null); setNote(''); setStoredNotes([]); }}>
         {(capabilities?.lines || ['B13']).map(l => <option key={l}>{l}</option>)}</select></label>
       <label>Factory timezone<select value={timezone} disabled={busy} onChange={e => { setTimezone(e.target.value); setContext(null); }}>
         {[...new Set(['Europe/Madrid', 'Europe/Prague', 'UTC', timezone])].map(t => <option key={t}>{t}</option>)}</select></label>
@@ -144,21 +205,60 @@ export default function Intelligence() {
       </div>
     </div>
     {capabilities && !capabilities.enabled && <div className="production-notice" role="status">{capabilities.message}</div>}
+    <details><summary>Record operational context</summary>
+      <p>Record maintenance, shared equipment or product constraints for {line}. Notes stay in the local database and appear with evidence for overlapping periods. Times below use your browser timezone.</p>
+      <form onSubmit={async e => {
+        e.preventDefault(); if (savingNote) return; setSavingNote(true); setNoteStatus('');
+        try {
+          const payload = { line, text: note, from: new Date(noteFrom).toISOString(), to: new Date(noteTo).toISOString() };
+          const base = `${Config.serverURL}/api/intelligence/master/context`;
+          if (editingNote) await axios.patch(`${base}/${editingNote._id}`, { ...payload, revision: editingNote.revision || 0 }, { headers, timeout: 10000 });
+          else await axios.post(base, payload, { headers, timeout: 10000 });
+          setEditingNote(null); setStoredNotes([]);
+          setNote(''); setNoteStatus('Saved. Run a new question or comparison to see the note with its evidence.');
+        } catch (err) { setNoteStatus(err.response?.data?.error || 'Unable to save the note. Check its dates.'); }
+        finally { setSavingNote(false); }
+      }}>
+        <label>Applies from<input type="datetime-local" required value={noteFrom} onChange={e => setNoteFrom(e.target.value)} /></label>
+        <label>Applies until<input type="datetime-local" required value={noteTo} onChange={e => setNoteTo(e.target.value)} /></label>
+        <label>Operational note<textarea required maxLength={2000} value={note} onChange={e => setNote(e.target.value)} /></label>
+        <button disabled={savingNote || !note.trim()} type="submit">{savingNote ? 'Saving…' : editingNote ? 'Save changes' : 'Save context'}</button>
+        {editingNote && <button type="button" disabled={savingNote} onClick={() => { setEditingNote(null); setNote(''); }}>Cancel edit</button>}
+        <p role="status">{noteStatus}</p>
+      </form>
+      <button type="button" disabled={savingNote} onClick={async () => {
+        try { const { data } = await axios.get(`${Config.serverURL}/api/intelligence/master/context`, { headers, params: { line } }); setStoredNotes(data); setNoteStatus(data.length ? 'Latest 50 active notes. Editing preserves earlier versions.' : 'No active notes for this line.'); }
+        catch (_) { setNoteStatus('Unable to load notes.'); }
+      }}>Load saved notes</button>
+      {storedNotes.filter(n => n.line === line).map(n => <article key={n._id}><p>{n.text}</p><small>{n.author} · {time(n.from, timezone)} – {time(n.to, timezone)}</small>
+        <button type="button" disabled={savingNote} onClick={() => {
+          const localInput = value => { const d = new Date(value); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+          setEditingNote(n); setNote(n.text); setNoteFrom(localInput(n.from)); setNoteTo(localInput(n.to));
+        }}>Edit note</button>
+        <button type="button" disabled={savingNote} onClick={async () => {
+          setSavingNote(true);
+          try { await axios.patch(`${Config.serverURL}/api/intelligence/master/context/${n._id}`, { revision: n.revision || 0, archive: true }, { headers }); setStoredNotes(old => old.filter(x => x._id !== n._id)); setEditingNote(null); setNoteStatus('Archived. Previous answers remain snapshots; new investigations exclude this note.'); }
+          catch (e) { setNoteStatus(e.response?.data?.error || 'Unable to archive note.'); }
+          finally { setSavingNote(false); }
+        }}>Archive note</button>
+      </article>)}
+    </details>
+    <section className="production-welcome"><h2>Compare recent production</h2>
+      <p>Compare the selected line and up to three other lines with the preceding three calendar days.</p>
+      <button type="button" disabled={!selectedData?.to || discoveryBusy} onClick={discoverChanges}>{discoveryBusy ? 'Comparing…' : 'Find changes'}</button>
+      {discovery && <div><p>{discovery.date} · {discovery.timezone}</p><p>{discovery.limitation}</p>
+        {discovery.results.map(({ line: foundLine, current, baseline, references }) => <details key={foundLine}>
+          <summary>{foundLine} · {baseline.metrics.runningUnitsPerMinute.percentChange === null ? 'Insufficient comparable speed data' : `Running speed ${format(baseline.metrics.runningUnitsPerMinute.percentChange)}% versus median`} · {baseline.metrics.stoppedMinutes.percentChange === null ? 'No comparable stop change' : `Stopped time ${format(baseline.metrics.stoppedMinutes.percentChange)}% versus median`}</summary>
+          <Evidence row={current} timezone={discovery.timezone} />
+          <details><summary>Previous periods</summary>{references.map(row => <Evidence key={row.from} row={row} timezone={discovery.timezone} />)}</details>
+        </details>)}</div>}
+    </section>
     {!messages.length && <section className="production-welcome"><h2>Start with a real question</h2>
       <p>Use a date, say “yesterday”, or start with the latest day in your synced data. You can ask in English or Spanish.</p>
     </section>}
     <div className="production-messages" aria-live="polite">{messages.map((message, index) => message.question
       ? <div className="production-question" key={index}>{message.question}</div>
-      : <article className="production-answer" key={index}>
-        <span className="production-eyebrow">PRODUCTION ANSWER</span>
-        {message.result.status === 'clarification' ? <p>{message.result.clarification}</p> : <>
-          <p className="production-answer-text">{message.result.answer}</p>
-          {message.result.evidence.map(row => <Evidence key={row.line} row={row} timezone={message.result.context.timezone} operation={message.result.context.operation} />)}
-          {message.result.references?.length > 0 && <details><summary>Previous period used for comparison</summary>
-            {message.result.references.map(row => <Evidence key={row.line} row={row} timezone={message.result.context.timezone} />)}</details>}
-          <small>{message.result.answerSource}</small>
-        </>}
-      </article>)}
+      : <Result key={index} result={message.result} />)}
       {busy && <div className="production-thinking" role="status">Reading the production evidence…</div>}
       <div ref={bottom} />
     </div>

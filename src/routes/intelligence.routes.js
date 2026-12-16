@@ -10,6 +10,52 @@ const {
 
 const router = express.Router();
 
+router.get('/api/intelligence/master/context', async (req, res) => {
+  try {
+    if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });
+    const { LINES } = require('../../intelligence/facts/investigate');
+    if (!LINES.includes(req.query.line)) return res.status(400).json({ error: 'Choose a configured line.' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Production data is unavailable.' });
+    res.set('Cache-Control', 'no-store');
+    return res.json(await db.collection('intel_context').find({ line: req.query.line, archived: false }).sort({ createdAt: -1 }).limit(50).maxTimeMS(2000).toArray());
+  } catch (_) { return res.status(503).json({ error: 'Unable to load operational context.' }); }
+});
+
+router.patch('/api/intelligence/master/context/:id', async (req, res) => {
+  try {
+    const user = await productionQuestionsUser(req);
+    if (!user) return res.status(401).json({ error: 'unauthorized' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Production data is unavailable.' });
+    res.set('Cache-Control', 'no-store');
+    return res.json(await require('../../intelligence/facts/memory').updateNote(db, req.params.id, req.body, String(user.name || user.id || 'role0')));
+  } catch (e) { return res.status(e.statusCode || 503).json({ error: e.statusCode ? e.message : 'Unable to update operational context.' }); }
+});
+
+router.post('/api/intelligence/master/context', async (req, res) => {
+  try {
+    const user = await productionQuestionsUser(req);
+    if (!user) return res.status(401).json({ error: 'unauthorized' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Production data is unavailable.' });
+    const { saveNote } = require('../../intelligence/facts/memory');
+    res.set('Cache-Control', 'no-store');
+    return res.status(201).json(await saveNote(db, req.body, String(user.name || user.id || 'role0')));
+  } catch (e) { return res.status(e.statusCode || 503).json({ error: e.statusCode ? e.message : 'Unable to save operational context.' }); }
+});
+
+router.post('/api/intelligence/master/discover', async (req, res) => {
+  try {
+    if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Production data is unavailable.' });
+    res.set('Cache-Control', 'no-store');
+    const { discover } = require('../../intelligence/facts/discover');
+    return res.json(await discover(db, req.body || {}));
+  } catch (error) { return res.status(error.statusCode || 503).json({ error: error.statusCode ? error.message : 'Production data is unavailable.' }); }
+});
+
 router.get('/api/intelligence/master/assistant', async (req, res) => {
   try {
     if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });

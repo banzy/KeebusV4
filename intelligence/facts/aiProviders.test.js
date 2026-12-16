@@ -17,7 +17,7 @@ async function run() {
     assert.equal(request[2].maxRedirects, 0);
     assert.equal(request[2].timeout, 15000);
     if (provider === 'openai') assert.equal(request[1].store, false);
-    else assert.equal(request[1].max_tokens, 512);
+    else assert.equal(request[1].max_tokens, 2048);
     await assert.rejects(client.generate({ system: 'rules', input: 'x'.repeat(24001) }), /Invalid/);
   }
   assert.throws(() => createProvider({ provider: 'other', model: 'x', apiKey: 'x' }), /Unsupported/);

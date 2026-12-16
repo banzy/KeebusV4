@@ -15,8 +15,12 @@ function summarizeSegments(segments, from, to) {
     const state = segment.state || 'UNKNOWN';
     const item = states[state] || (states[state] = { seconds: 0, units: 0 });
     item.seconds += (right - left) / 1000;
-    if (left !== a || right !== b) partialUnits = true;
-    else item.units += Number(segment.units) || 0;
+    if (left === a && right === b) item.units += Number(segment.units) || 0;
+    else if (state === 'RUNNING' || state === 'GAP') {
+      // The duration can be clipped exactly, but the count cannot.
+      item.partialUnits = true;
+      partialUnits = true;
+    }
     ranges.push([left, right]);
   }
   ranges.sort((a, b) => a[0] - b[0]);
@@ -28,7 +32,7 @@ function summarizeSegments(segments, from, to) {
   }
   return { from: new Date(start), to: new Date(end), states, coveredSeconds: covered / 1000,
     missingSeconds: (end - start - covered) / 1000, overlapSeconds: overlap / 1000,
-    unitsComplete: !partialUnits && overlap === 0 && covered === end - start, partialUnits };
+    unitsComplete: !states.UNKNOWN && !partialUnits && overlap === 0 && covered === end - start, partialUnits };
 }
 
 module.exports = { summarizeSegments };

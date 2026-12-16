@@ -15,6 +15,15 @@ Phase 1 of `intelligence/PLAN.md`. It turns readings, order snapshots and operat
 
 ## Where data comes from
 
+For a local database with saved live checkpoints, stop the API/fact writer and
+run `node scripts/catch-up-intelligence.js` from the repository root. This bounded
+command processes at most 100 batches of 200 readings per source collection,
+respects the engine flag and runtime kill switch, and writes only derived facts
+and checkpoints. It exits after catch-up. Continuous polling starts with the API
+server when `INTELLIGENCE_ENGINE_ENABLED=true`. Do not run both writers together.
+Catch-up handles readings only. It does not import historical order snapshots,
+operator reports or stop codes.
+
 | Feed | Trigger | Source read |
 |---|---|---|
 | Readings | `refresh` socket event from `dbwriterAWS` (`src/sockets/index.js`), plus the timer | `kvalues_<company>` documents after the stored `_id` position, oldest first |

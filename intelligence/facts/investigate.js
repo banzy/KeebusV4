@@ -3,6 +3,7 @@
 const { summarizeSegments } = require('./summary');
 const { unionMs } = require('./reasons');
 const { DEVICE_METADATA } = require('../deviceMetadata');
+const { orderEvidence } = require('./orderEvidence');
 
 const LINES = [...new Set(DEVICE_METADATA.filter(x => x.enabled).map(x => x.line))];
 const bad = message => Object.assign(new Error(message), { statusCode: 400 });
@@ -80,13 +81,14 @@ async function investigate(db, { line, from, to }, check = async () => {}) {
     .filter(r => r.seconds > 0).sort((a, b) => b.seconds - a.seconds) : [];
   if (reasons.reduce((sum, r) => sum + r.seconds, 0) > explained) warnings.push('Different reported reasons overlap. Their durations must not be added together.');
   const running = state('RUNNING');
+  if (running.partialUnits) warnings.push('Running speed is unavailable because the interval cuts through a running segment.');
   const metrics = {
     recordedUnits: reliable && hasData ? running.units + state('GAP').units : null,
     runningMinutes: reliable && hasData ? round(running.seconds / 60) : null,
     stoppedMinutes: reliable && hasData ? round(state('STOPPED').seconds / 60) : null,
     gapMinutes: reliable && hasData ? round(state('GAP').seconds / 60) : null,
     unknownMinutes: reliable && hasData ? round(unknown.seconds / 60) : null,
-    runningUnitsPerMinute: reliable && running.seconds > 0 ? round(running.units * 60 / running.seconds) : null,
+    runningUnitsPerMinute: reliable && !running.partialUnits && running.seconds > 0 ? round(running.units * 60 / running.seconds) : null,
     explainedStopMinutes: reliable && hasData ? round(explained / 60) : null,
     unexplainedStopMinutes: reliable && hasData ? round(Math.max(0, state('STOPPED').seconds - explained) / 60) : null,
   };
@@ -100,9 +102,13 @@ async function investigate(db, { line, from, to }, check = async () => {}) {
   const longestStops = reliable ? timeline.filter(item => item.state === 'STOPPED')
     .map(item => ({ ...item, minutes: round((new Date(item.end) - new Date(item.start)) / 60000) }))
     .sort((a, b) => b.minutes - a.minutes).slice(0, 5) : [];
-  return { line, from: start.toISOString(), to: end.toISOString(), metrics,
+  const orders = await orderEvidence(db, line, segments, start, end, summary, check);
+  await check();
+  const notes = await require('./memory').readNotes(db, line, start, end);
+  return { line, from: start.toISOString(), to: end.toISOString(), metrics, orders,
+    operationalContext: notes.slice(0, 20), contextTruncated: notes.length > 20,
     coverage: { coveredSeconds: summary.coveredSeconds, missingSeconds: summary.missingSeconds,
-      overlapSeconds: summary.overlapSeconds, unitsComplete: summary.unitsComplete && !unknown.seconds && hasData,
+      overlapSeconds: summary.overlapSeconds, unitsComplete: summary.unitsComplete && hasData,
       segmentCount: segments.length },
     reasons: reasons.slice(0, 10).map(r => ({ ...r, minutes: round(r.seconds / 60), reportIds: r.reportIds.slice(0, 20) })),
     warnings, longestStops,

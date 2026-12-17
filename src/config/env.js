@@ -157,6 +157,10 @@ const config = {
     enabled: parseBool(process.env.INTELLIGENCE_AI_ENABLED, false),
     provider: process.env.INTELLIGENCE_AI_PROVIDER || 'openai',
     model: process.env.INTELLIGENCE_AI_MODEL || 'gpt-4.1-mini',
+    openaiModel: process.env.INTELLIGENCE_OPENAI_MODEL || (process.env.INTELLIGENCE_AI_PROVIDER !== 'anthropic' ? process.env.INTELLIGENCE_AI_MODEL : '') || 'gpt-4.1-mini',
+    anthropicModel: process.env.INTELLIGENCE_ANTHROPIC_MODEL || (process.env.INTELLIGENCE_AI_PROVIDER === 'anthropic' ? process.env.INTELLIGENCE_AI_MODEL : '') || '',
+    openaiKey: process.env.OPENAI_API_KEY || '',
+    anthropicKey: process.env.ANTHROPIC_API_KEY || '',
     apiKey: (process.env.INTELLIGENCE_AI_PROVIDER || 'openai') === 'anthropic'
       ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY,
     timezone: process.env.FACTORY_TIMEZONE || 'Europe/Madrid',

@@ -10,6 +10,17 @@ const {
 
 const router = express.Router();
 
+router.post('/api/intelligence/master/overview-insight', async (req, res) => {
+  try {
+    if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });
+    const db = getDb();
+    if (!db) return res.status(503).json({ error: 'Production data is unavailable.' });
+    res.set('Cache-Control', 'no-store');
+    const readSwitch = async () => { const row = await db.collection('kv_store').findOne({ key: 'intelligence:ai:enabled' }, { maxTimeMS: 1000 }); return row && (!row.expiresAt || new Date(row.expiresAt) > new Date()) ? row.value : null; };
+    return res.json(await require('../../intelligence/facts/overviewInsight').overviewInsight(db, req.body || {}, config.productionQuestions, readSwitch));
+  } catch (e) { return res.status(e.statusCode || 503).json({ error: e.statusCode ? e.message : 'Insight unavailable.' }); }
+});
+
 router.get('/api/intelligence/master/context', async (req, res) => {
   try {
     if (!(await productionQuestionsUser(req))) return res.status(401).json({ error: 'unauthorized' });

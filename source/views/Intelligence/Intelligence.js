@@ -20,12 +20,25 @@ function Evidence({ row, timezone, operation = 'overview' }) {
     : operation === 'downtime' || operation === 'causes' ? [stopped, ['Without a reported reason', m.unexplainedStopMinutes, 'min']]
     : [output, running, stopped, speed];
   const showStops = operation === 'downtime' || operation === 'causes';
+  const states = [
+    ['Running', m.runningMinutes, 'running'], ['Stopped', m.stoppedMinutes, 'stopped'],
+    ['Reporting gap', m.gapMinutes, 'gap'], ['Unknown', m.unknownMinutes, 'unknown'],
+    ['Missing data', row.coverage.missingSeconds / 60, 'missing'],
+  ].filter(([, minutes]) => Number.isFinite(minutes) && minutes > 0);
+  const totalMinutes = states.reduce((sum, [, minutes]) => sum + minutes, 0);
   return <section className="production-evidence">
     <h3>{row.line} <span>{time(row.from, timezone)} – {time(row.to, timezone)}</span></h3>
     <div className="production-metrics">
       {metrics.map(([label, value, unit]) =>
         <div key={label}><span>{label}</span><strong>{format(value)} <small>{unit}</small></strong></div>)}
     </div>
+    {!row.coverage.overlapSeconds && totalMinutes > 0 && <div className="state-overview">
+      <div className="state-overview-heading"><span>Time in each state</span><small>Within this period</small></div>
+      <div className="state-bar" role="img" aria-label={states.map(([label, minutes]) => `${label}, ${format(minutes)} minutes`).join('. ')}>
+        {states.map(([label, minutes, state]) => <span key={state} className={`state-${state}`} style={{ width: `${minutes / totalMinutes * 100}%` }} title={`${label} · ${format(minutes)} min`} />)}
+      </div>
+      <div className="state-legend">{states.map(([label, minutes, state]) => <span key={state}><i className={`state-${state}`} />{label}<b>{format(minutes)} min</b></span>)}</div>
+    </div>}
     <div className="production-coverage">
       <span>{format(row.coverage.missingSeconds / 60)} min missing</span>
       <span>{format(m.gapMinutes)} min reporting gaps</span>
@@ -103,6 +116,7 @@ export default function Intelligence() {
   const allowed = Boolean(user.token && (user.role === 0 || user.role === '0'));
   const memoryKey = `production-question-chat-v2:${user.company || ''}:${user.name || user.id || ''}`;
   const [capabilities, setCapabilities] = useState(null);
+  const [provider, setProvider] = useState('');
   const [line, setLine] = useState('B13');
   const [timezone, setTimezone] = useState('Europe/Madrid');
   const [question, setQuestion] = useState('');
@@ -112,6 +126,9 @@ export default function Intelligence() {
   const [error, setError] = useState('');
   const [discovery, setDiscovery] = useState(null);
   const [discoveryBusy, setDiscoveryBusy] = useState(false);
+  const [overview, setOverview] = useState(null);
+  const [overviewStatus, setOverviewStatus] = useState('loading');
+  const [overviewInsight, setOverviewInsight] = useState(null);
   const [note, setNote] = useState('');
   const [noteFrom, setNoteFrom] = useState('');
   const [noteTo, setNoteTo] = useState('');
@@ -137,10 +154,25 @@ export default function Intelligence() {
     const controller = new AbortController();
     axios.get(endpoint, { headers, signal: controller.signal }).then(({ data }) => {
       setCapabilities(data); setTimezone(data.timezone);
+      setProvider(data.providers?.find(p => p.name === data.provider && p.configured)?.name || data.providers?.find(p => p.configured)?.name || data.provider);
     }).catch(e => { if (!controller.signal.aborted) setError(e.response?.data?.error || 'Unable to reach the local production API.'); });
     return () => { controller.abort(); request.current?.abort(); };
   }, [allowed]);
   useEffect(() => { bottom.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [messages, busy]);
+  useEffect(() => {
+    const selected = capabilities?.data?.find(d => d.line === line);
+    if (!selected?.to) { setOverview(null); setOverviewStatus(capabilities ? 'empty' : 'loading'); return undefined; }
+    const controller = new AbortController();
+    setOverview(null); setOverviewInsight(null); setOverviewStatus('loading');
+    const date = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(new Date(selected.to).getTime() - 1));
+    axios.post(`${Config.serverURL}/api/intelligence/master/discover`, { lines: [line], date, timezone }, { headers, signal: controller.signal, timeout: 60000 })
+      .then(({ data }) => { setOverview(data); setOverviewStatus('ready'); })
+      .catch(() => { if (!controller.signal.aborted) setOverviewStatus('error'); });
+    axios.post(`${Config.serverURL}/api/intelligence/master/overview-insight`, { line, date, timezone, provider }, { headers, signal: controller.signal, timeout: 60000 })
+      .then(({ data }) => setOverviewInsight(data))
+      .catch(() => { if (!controller.signal.aborted) setOverviewInsight({ status: 'unavailable' }); });
+    return () => controller.abort();
+  }, [capabilities, line, timezone, provider]);
   useEffect(() => {
     try { sessionStorage.setItem(memoryKey, JSON.stringify({ messages: messages.slice(-30), context })); } catch (_) { /* storage may be unavailable */ }
   }, [messages, context]);
@@ -154,7 +186,7 @@ export default function Intelligence() {
       const history = messages.slice(-8).map(message => message.question
         ? { role: 'user', text: message.question.slice(0, 800) }
         : { role: 'assistant', text: (message.result.clarification || message.result.answer || '').slice(0, 800) });
-      const { data } = await axios.post(endpoint, { question: text, line, timezone, context, history },
+      const { data } = await axios.post(endpoint, { question: text, line, timezone, context, history, provider },
         { headers, signal: controller.signal, timeout: 75000 });
       setMessages(old => [...old, { result: data }]);
       if (data.context) setContext(data.context);
@@ -177,14 +209,11 @@ export default function Intelligence() {
     finally { setDiscoveryBusy(false); }
   }
   const suggestedQuestions = [
-    ['B13 output', 'How much did B13 produce on 11 December 2026?'],
-    ['B13 stop reasons', 'Why did B13 stop on 11 December 2026?'],
-    ['B13 downtime', 'How long was B13 stopped on 11 December 2026?'],
-    ['B13 running speed', 'How fast was B13 running on 11 December 2026?'],
-    ['B13 daily overview', 'Give me an overview of B13 on 11 December 2026.'],
-    ['Compare B13 and B41', 'Compare production on B13 and B41 on 11 December 2026.'],
-    ['Selected line: output', `How much did ${line} produce on 11 December 2026?`],
-    ['Selected line: stops', `Why did ${line} stop on 11 December 2026?`],
+    ['Output', `How much did ${line} produce on its latest available day?`],
+    ['Stop reasons', `Why did ${line} stop on its latest available day?`],
+    ['Running speed', `How fast was ${line} running on its latest available day?`],
+    ['Daily overview', `Give me an overview of ${line} on its latest available day.`],
+    ['Historical comparison', `Compare ${line} running speed on its latest available day with the three preceding days.`],
   ];
   return <div className="production-assistant">
     <header className="production-heading"><div><span className="production-eyebrow">FACTORY INTELLIGENCE</span>
@@ -195,6 +224,9 @@ export default function Intelligence() {
       </div>
     </header>
     <div className="production-context">
+      <label>AI provider<select value={provider} disabled={busy || !capabilities} onChange={e => setProvider(e.target.value)}>
+        {(capabilities?.providers || []).map(p => <option key={p.name} value={p.name} disabled={!p.configured}>{p.name === 'openai' ? 'OpenAI' : 'Anthropic'}{p.configured ? ` · ${p.model}` : ' · not configured'}</option>)}
+      </select></label>
       <label>Default line<select value={line} disabled={busy} onChange={e => { setLine(e.target.value); setContext(null); setEditingNote(null); setNote(''); setStoredNotes([]); }}>
         {(capabilities?.lines || ['B13']).map(l => <option key={l}>{l}</option>)}</select></label>
       <label>Factory timezone<select value={timezone} disabled={busy} onChange={e => { setTimezone(e.target.value); setContext(null); }}>
@@ -204,9 +236,36 @@ export default function Intelligence() {
         <small>Dates describe available facts, not a guarantee of complete synchronization.</small>
       </div>
     </div>
+    <section className="overview-panel" aria-labelledby="overview-title">
+      <div className="overview-head"><div><span className="overview-kicker">YOUR PRODUCTION AT A GLANCE</span><h2 id="overview-title">{line} · latest available day</h2></div>
+        {overview && <span className="overview-date">{overview.date} · {overview.timezone}</span>}</div>
+      {overviewStatus === 'loading' && <p className="overview-status" role="status">Loading production summary…</p>}
+      {overviewStatus === 'empty' && <p className="overview-status">No production facts are available for this line yet.</p>}
+      {overviewStatus === 'error' && <p className="overview-status" role="status">The summary is unavailable. You can still ask a question below.</p>}
+      {overviewStatus === 'ready' && overview?.results?.[0] && (() => {
+        const row = overview.results[0].current;
+        const states = [['Running', row.metrics.runningMinutes, 'running'], ['Stopped', row.metrics.stoppedMinutes, 'stopped'], ['Reporting gap', row.metrics.gapMinutes, 'gap'], ['Unknown', row.metrics.unknownMinutes, 'unknown'], ['Missing', row.coverage.missingSeconds / 60, 'missing']].filter(([, value]) => Number.isFinite(value) && value > 0);
+        const total = states.reduce((sum, [, value]) => sum + value, 0);
+        const finding = overviewInsight?.status === 'ready' ? overviewInsight.comparison : null;
+        const findingLabels = { runningUnitsPerMinute: ['Running speed', 'units/min'], stoppedMinutes: ['Stopped time', 'min'], runningMinutes: ['Running time', 'min'], recordedUnits: ['Recorded output', 'units'] };
+        return <>{<div className="overview-insight" role="status"><span className="overview-insight-label">✦ AI HIGHLIGHT</span>
+          {!overviewInsight ? <p>Looking for a meaningful change…</p> : finding ? <><p><strong>{findingLabels[overviewInsight.metric][0]} was {format(Math.abs(finding.percentChange))}% {finding.percentChange >= 0 ? 'higher' : 'lower'}</strong> than the median of the previous {finding.samples} comparable days.</p><small>{format(finding.current)} {findingLabels[overviewInsight.metric][1]} vs {format(finding.median)} {findingLabels[overviewInsight.metric][1]} median. This is a descriptive comparison; schedules, products and maintenance are not controlled.</small></> : <p>{overviewInsight.status === 'insufficient' ? 'Not enough complete comparable data to identify a reliable change.' : overviewInsight.status === 'no_change' ? 'No notable change was selected from the available comparisons.' : overviewInsight.status === 'disabled' ? 'AI highlights are disabled.' : 'AI highlight is temporarily unavailable.'}</p>}
+        </div>}<div className="overview-grid">
+          <div className="overview-card overview-output"><span>Recorded output</span><strong>{format(row.metrics.recordedUnits)} <small>units</small></strong><small>{row.coverage.unitsComplete ? 'Complete count' : 'Partial count'}</small></div>
+          <div className="overview-card overview-running"><span>Running speed</span><strong>{format(row.metrics.runningUnitsPerMinute)} <small>units/min</small></strong><small>While running</small></div>
+          <div className="overview-card overview-stop"><span>Stopped</span><strong>{format(row.metrics.stoppedMinutes)} <small>min</small></strong><small>{format(row.metrics.unexplainedStopMinutes)} min without reported reason</small></div>
+          </div>
+          {total > 0 && !row.coverage.overlapSeconds && <div className="overview-chart"><div className="overview-chart-title">Time breakdown <span>Full calendar day</span></div>
+            <div className="overview-track" role="img" aria-label={states.map(([label, value]) => `${label}: ${format(value)} minutes`).join(', ')}>{states.map(([label, value, state]) => <span key={state} className={`state-${state}`} style={{ width: `${value / total * 100}%` }} title={`${label}: ${format(value)} min`} />)}</div>
+            <div className="overview-legend">{states.map(([label, value, state]) => <span key={state}><i className={`state-${state}`} />{label} <b>{format(value)} min</b></span>)}</div></div>}
+          <div className="overview-foot"><span>Latest fact {time(capabilities.data.find(d => d.line === line).to, timezone)} · {overview.timezone}. Missing time and partial counts are shown explicitly.</span><button type="button" onClick={() => { setQuestion(`Give me an overview of ${line} on its latest available day.`); questionInput.current?.focus(); }}>Explore this day →</button></div></>;
+      })()}
+    </section>
     {capabilities && !capabilities.enabled && <div className="production-notice" role="status">{capabilities.message}</div>}
     <details><summary>Record operational context</summary>
-      <p>Record maintenance, shared equipment or product constraints for {line}. Notes stay in the local database and appear with evidence for overlapping periods. Times below use your browser timezone.</p>
+      <p>Save something you know about {line} that the machine data cannot tell us. When you investigate a matching period, the note appears alongside the results.</p>
+      <div className="context-example"><strong>Example</strong><p>“{line} was stopped for planned maintenance on Tuesday morning.”</p><small>Enter the start and end of the maintenance below. A later question about that time will show this note with the production evidence.</small></div>
+      <p>Notes stay in the local database and are not sent to the AI. Times below use your browser timezone.</p>
       <form onSubmit={async e => {
         e.preventDefault(); if (savingNote) return; setSavingNote(true); setNoteStatus('');
         try {
@@ -221,7 +280,7 @@ export default function Intelligence() {
       }}>
         <label>Applies from<input type="datetime-local" required value={noteFrom} onChange={e => setNoteFrom(e.target.value)} /></label>
         <label>Applies until<input type="datetime-local" required value={noteTo} onChange={e => setNoteTo(e.target.value)} /></label>
-        <label>Operational note<textarea required maxLength={2000} value={note} onChange={e => setNote(e.target.value)} /></label>
+        <label>Operational note<textarea required maxLength={2000} value={note} placeholder={`For example: ${line} was stopped for planned maintenance.`} onChange={e => setNote(e.target.value)} /></label>
         <button disabled={savingNote || !note.trim()} type="submit">{savingNote ? 'Saving…' : editingNote ? 'Save changes' : 'Save context'}</button>
         {editingNote && <button type="button" disabled={savingNote} onClick={() => { setEditingNote(null); setNote(''); }}>Cancel edit</button>}
         <p role="status">{noteStatus}</p>
@@ -243,7 +302,7 @@ export default function Intelligence() {
         }}>Archive note</button>
       </article>)}
     </details>
-    <section className="production-welcome"><h2>Compare recent production</h2>
+    <details className="production-discovery"><summary>Explore changes across lines</summary><section className="production-welcome"><h2>Compare recent production</h2>
       <p>Compare the selected line and up to three other lines with the preceding three calendar days.</p>
       <button type="button" disabled={!selectedData?.to || discoveryBusy} onClick={discoverChanges}>{discoveryBusy ? 'Comparing…' : 'Find changes'}</button>
       {discovery && <div><p>{discovery.date} · {discovery.timezone}</p><p>{discovery.limitation}</p>
@@ -252,7 +311,7 @@ export default function Intelligence() {
           <Evidence row={current} timezone={discovery.timezone} />
           <details><summary>Previous periods</summary>{references.map(row => <Evidence key={row.from} row={row} timezone={discovery.timezone} />)}</details>
         </details>)}</div>}
-    </section>
+    </section></details>
     {!messages.length && <section className="production-welcome"><h2>Start with a real question</h2>
       <p>Use a date, say “yesterday”, or start with the latest day in your synced data. You can ask in English or Spanish.</p>
     </section>}
@@ -263,15 +322,15 @@ export default function Intelligence() {
       <div ref={bottom} />
     </div>
     {error && <div className="production-error" role="alert">{error}</div>}
-    <section className="production-presets" aria-label="Suggested production questions">
+    <details className="production-presets" open={!messages.length}><summary>Question ideas</summary><section aria-label="Suggested production questions">
       <h2>Suggested questions</h2>
-      <p>These examples use 11 December 2026, a day with production in the local synced data. Select Europe/Madrid for the verified factory-day interval. Choose a question to edit before sending; other lines may have incomplete data or no reported reasons.</p>
+      <p>Start with the selected line’s latest available day. Choose a question to edit before sending. The latest day may have incomplete coverage.</p>
       <div className="production-preset-buttons">{suggestedQuestions.map(([label, text]) =>
         <button type="button" key={label} disabled={busy} title={text} onClick={() => {
           setQuestion(text);
           questionInput.current?.focus();
         }}>{label}</button>)}</div>
-    </section>
+    </section></details>
     <form className="production-composer" onSubmit={e => { e.preventDefault(); ask(); }}>
       {messages.length > 0 && <div className="production-followup">{context ? `Following ${context.lines.join(', ')} · ${time(context.from, context.timezone)}` : 'Conversation remembered in this browser tab'}
         <button type="button" disabled={busy} onClick={clearConversation}>New conversation</button></div>}

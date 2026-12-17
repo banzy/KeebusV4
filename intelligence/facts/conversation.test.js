@@ -31,6 +31,17 @@ async function run() {
   await db.collection('intel_segments').updateOne({ _id: 'run' }, { $set: { orderRef: 'sensitive-order' } });
   const result = await service.ask(input, 'master');
   assert.equal(result.status, 'answered');
+  let selectedConfig;
+  const selectable = createConversation({ getDb: () => db, settings: () => ({ ...cfg, openaiKey: 'openai-secret', openaiModel: 'openai-model', anthropicKey: 'anthropic-secret', anthropicModel: 'anthropic-model' }), providerFactory: chosen => {
+    selectedConfig = chosen;
+    return { generate: async request => ({ text: JSON.stringify(JSON.parse(request.input).evidence ? { analysis: 'Checked.', sources: ['E1'] } : intent) }) };
+  } });
+  const selected = await selectable.ask({ ...input, provider: 'anthropic' }, 'selection');
+  assert.equal(selected.ai.provider, 'anthropic');
+  assert.equal(selectedConfig.model, 'anthropic-model');
+  assert.equal(selectedConfig.apiKey, 'anthropic-secret');
+  assert(!JSON.stringify(await selectable.capabilities()).includes('secret'));
+  await assert.rejects(selectable.ask({ ...input, provider: 'invalid' }, 'selection'), /Unknown AI provider/);
   assert.equal(result.evidence[0].operationalContext[0].text, 'PRIVATE OPERATIONAL NOTE');
   assert.equal(result.analysis, 'Review the reported stops.');
   assert.deepStrictEqual(result.analysisSources, [{ id: 'E1', line: 'B13', from: iso(0), to: iso(10) }]);

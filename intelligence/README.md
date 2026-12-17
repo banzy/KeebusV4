@@ -103,7 +103,13 @@ associations, not proof of root cause. Missing and overlapping data are flagged.
 Set `INTELLIGENCE_AI_ENABLED=true`, `OPENAI_API_KEY`, and optionally
 `INTELLIGENCE_AI_MODEL` (default `gpt-4.1-mini`). Alternatively set
 `INTELLIGENCE_AI_PROVIDER=anthropic`, `ANTHROPIC_API_KEY`, and an appropriate
-`INTELLIGENCE_AI_MODEL`. `FACTORY_TIMEZONE` defaults to `Europe/Madrid` and must
+`INTELLIGENCE_AI_MODEL`. To allow switching providers in the page, set
+`OPENAI_API_KEY` and `INTELLIGENCE_OPENAI_MODEL`, and/or `ANTHROPIC_API_KEY`
+and `INTELLIGENCE_ANTHROPIC_MODEL` on the server. `INTELLIGENCE_AI_PROVIDER`
+selects the default. Keys stay on the server. The selected provider applies to
+the question and automatic highlight in the current page; restart the API after
+changing environment settings. `INTELLIGENCE_AI_MODEL` remains a legacy fallback
+for the default provider. `FACTORY_TIMEZONE` defaults to `Europe/Madrid` and must
 be checked against the factory. The independent `kv_store` key
 `intelligence:ai:enabled` can be set to `false` to stop new questions. The
 local frontend points to the local API on port 3000; `VITE_API_URL` overrides it.
